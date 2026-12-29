@@ -160,7 +160,7 @@ function setupCustomControls(video) {
   };
   const toggle=()=>{if(video.paused)video.play().catch(()=>{});else video.pause();};
   play.addEventListener("click",toggle);big.addEventListener("click",toggle);
-  video.addEventListener("click",()=>{if(!document.getElementById("imaAdContainer").matches(":not([style*='display: block'])"))return;toggle();});
+  video.addEventListener("click",()=>{if(document.getElementById("imaAdContainer").style.display==="block")return;toggle();});
   video.addEventListener("play",sync);video.addEventListener("pause",sync);video.addEventListener("timeupdate",sync);
   video.addEventListener("loadedmetadata",sync);video.addEventListener("durationchange",sync);video.addEventListener("volumechange",sync);
   seek.addEventListener("input",()=>{if(video.duration)video.currentTime=Number(seek.value)/1000*video.duration;});
@@ -192,10 +192,11 @@ function setupBannerAd() {
 function setupVastPreRoll() {
   const video=document.getElementById("mainVideo"), box=document.getElementById("imaAdContainer"), status=document.getElementById("adStatus");
   if(!video || !box || !window.google?.ima) { console.warn("Google IMA SDK unavailable; skipping VAST ad."); return; }
+  const shell=document.getElementById("playerShell");
   let requested=false, adPlaying=false, shouldResume=false, manager=null, timer=null;
   function resume() {
     if(timer) clearTimeout(timer);
-    adPlaying=false; box.style.display="none"; box.style.opacity="0"; box.style.pointerEvents="none";
+    adPlaying=false; if(shell)shell.classList.remove("is-ad"); box.style.display="none"; box.style.opacity="0"; box.style.pointerEvents="none";
     status.style.display="none";
     if(shouldResume) {
       shouldResume=false;
@@ -215,7 +216,7 @@ function setupVastPreRoll() {
           manager.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,e=>fail("Ad manager error",e));
           manager.addEventListener(google.ima.AdEvent.Type.CONTENT_RESUME_REQUESTED,resume);
           manager.addEventListener(google.ima.AdEvent.Type.ALL_ADS_COMPLETED,resume);
-          manager.addEventListener(google.ima.AdEvent.Type.STARTED,()=>{adPlaying=true;if(timer)clearTimeout(timer);box.style.opacity="1";box.style.pointerEvents="auto";status.style.display="block";});
+          manager.addEventListener(google.ima.AdEvent.Type.STARTED,()=>{adPlaying=true;if(shell)shell.classList.add("is-ad");if(timer)clearTimeout(timer);box.style.opacity="1";box.style.pointerEvents="auto";status.style.display="block";});
           manager.addEventListener(google.ima.AdEvent.Type.SKIPPED,resume);
           manager.init(Math.max(1,video.clientWidth),Math.max(1,video.clientHeight),google.ima.ViewMode.NORMAL); manager.start();
         } catch(e){fail("Could not start ad",e);}
