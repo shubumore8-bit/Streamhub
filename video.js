@@ -112,13 +112,13 @@ function renderVideo(v,m) {
               <span id="timeDisplay">0:00 / 0:00</span>
             </div>
             <div class="dv-control-right">
+              <button id="playPause" aria-label="Play or pause" title="Play / Pause">▶</button>
+              <button id="fullscreenButton" aria-label="Fullscreen" title="Fullscreen">⛶</button>
               <div class="dv-more-wrap">
                 <button id="moreButton" aria-label="More player options" aria-expanded="false" title="More options">⋮</button>
                 <div id="moreMenu" class="dv-more-menu">
-                  <button id="playPause" aria-label="Play or pause">▶ Play / Pause</button>
                   <label class="dv-quality">Quality <select id="qualitySelect" aria-label="Video quality"><option value="auto">Auto</option></select></label>
                   <label class="dv-speed">Speed <select id="speedSelect" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
-                  <button id="fullscreenButton" aria-label="Fullscreen">⛶ Fullscreen</button>
                 </div>
               </div>
             </div>
