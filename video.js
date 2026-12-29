@@ -62,10 +62,18 @@ async function loadVideo() {
 function renderVideo(v,m) {
   const thumb = m.thumbnailUrl || v.thumbnail_url || v.thumbnail || "";
   root.innerHTML = `
+  <style>
+    #page button{background:#191919;border:1px solid #383838;color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;cursor:pointer}
+    #page button:disabled{opacity:.55;cursor:wait}
+    #page button:focus-visible,#page a:focus-visible{outline:2px solid #f21d35;outline-offset:3px}
+    #page #mainVideo{touch-action:pan-y}
+    #page #playerError{overflow-wrap:anywhere}
+    @media(max-width:600px){#page{padding:8px!important}#page h1{font-size:19px!important}#page #mainVideo{min-height:180px;max-height:58vh}}
+  </style>
   <div style="background:#080808;color:#fff;min-height:100vh;padding:12px;font-family:Arial,sans-serif">
     <div style="display:flex;justify-content:space-between;margin-bottom:15px"><a href="index.html" style="color:#f33;font-size:24px;font-weight:bold;text-decoration:none">DesiVexa</a><a href="index.html" style="color:white;text-decoration:none">Home</a></div>
     <div style="position:relative;background:#000;border-radius:10px;overflow:hidden">
-      <video id="mainVideo" controls playsinline preload="metadata" poster="${esc(thumb)}" style="width:100%;max-height:70vh;min-height:200px;background:#000;display:block">${m.videoUrl?`<source src="${esc(m.videoUrl)}">`:""}Your browser does not support video playback.</video>
+      <video id="mainVideo" controls playsinline preload="metadata" webkit-playsinline poster="${esc(thumb)}" style="width:100%;max-height:75vh;min-height:200px;background:#000;display:block;object-fit:contain">${m.videoUrl?`<source src="${esc(m.videoUrl)}">`:""}Your browser does not support video playback.</video>
       <div id="imaAdContainer" style="display:none;position:absolute;inset:0;z-index:5;background:#000"></div>
     </div>
     <p id="playerLoading" style="display:none;color:#aaa">Video loading…</p><p id="playerError" style="color:#f88;font-size:12px"></p><p id="adStatus" style="display:none;color:#aaa">Advertisement</p>
@@ -117,9 +125,12 @@ function setupVastPreRoll() {
     if(timer) clearTimeout(timer);
     adPlaying=false; box.style.display="none"; box.style.opacity="0"; box.style.pointerEvents="none";
     status.style.display="none";
-    if(shouldResume) video.play().catch(()=>{});
+    if(shouldResume) {
+      shouldResume=false;
+      video.play().catch(()=>{});
+    }
   }
-  function fail(reason,e) { if(adPlaying)return; console.warn("[VAST]",reason,e||""); resume(); }
+  function fail(reason,e) { console.warn("[VAST]",reason,e||""); resume(); }
   function request() {
     if(requested)return; requested=true;
     try {
@@ -133,6 +144,7 @@ function setupVastPreRoll() {
           manager.addEventListener(google.ima.AdEvent.Type.CONTENT_RESUME_REQUESTED,resume);
           manager.addEventListener(google.ima.AdEvent.Type.ALL_ADS_COMPLETED,resume);
           manager.addEventListener(google.ima.AdEvent.Type.STARTED,()=>{adPlaying=true;if(timer)clearTimeout(timer);box.style.opacity="1";box.style.pointerEvents="auto";status.style.display="block";});
+          manager.addEventListener(google.ima.AdEvent.Type.SKIPPED,resume);
           manager.init(Math.max(1,video.clientWidth),Math.max(1,video.clientHeight),google.ima.ViewMode.NORMAL); manager.start();
         } catch(e){fail("Could not start ad",e);}
       },false);
