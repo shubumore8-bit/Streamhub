@@ -100,7 +100,9 @@ function renderVideo(v,m) {
           <input id="seekBar" class="dv-seek" type="range" min="0" max="1000" value="0" aria-label="Seek video">
           <div class="dv-control-row">
             <div class="dv-control-left">
+              <button id="back10Button" aria-label="Rewind 10 seconds" title="10 seconds back">↶ 10</button>
               <button id="playPause" aria-label="Play or pause">▶</button>
+              <button id="forward10Button" aria-label="Forward 10 seconds" title="10 seconds forward">10 ↷</button>
               <button id="muteButton" aria-label="Mute">🔊</button>
               <span id="timeDisplay">0:00 / 0:00</span>
             </div>
@@ -144,6 +146,8 @@ function renderVideo(v,m) {
 function setupCustomControls(video) {
   const shell=document.getElementById("playerShell");
   const play=document.getElementById("playPause");
+  const back10=document.getElementById("back10Button");
+  const forward10=document.getElementById("forward10Button");
   const big=document.getElementById("bigPlay");
   const seek=document.getElementById("seekBar");
   const time=document.getElementById("timeDisplay");
@@ -164,6 +168,8 @@ function setupCustomControls(video) {
   };
   const toggle=()=>{if(video.paused)video.play().catch(()=>{});else video.pause();};
   play.addEventListener("click",toggle);big.addEventListener("click",toggle);
+  back10.addEventListener("click",()=>{if(Number.isFinite(video.duration))video.currentTime=Math.max(0,video.currentTime-10);});
+  forward10.addEventListener("click",()=>{if(Number.isFinite(video.duration))video.currentTime=Math.min(video.duration,video.currentTime+10);});
   video.addEventListener("click",()=>{if(document.getElementById("imaAdContainer").style.display==="block")return;toggle();});
   video.addEventListener("play",sync);video.addEventListener("pause",sync);video.addEventListener("timeupdate",sync);
   video.addEventListener("loadedmetadata",sync);video.addEventListener("durationchange",sync);video.addEventListener("volumechange",sync);
