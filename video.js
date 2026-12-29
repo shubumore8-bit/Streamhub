@@ -78,6 +78,12 @@ function renderVideo(v,m) {
     #page .dv-control-left,#page .dv-control-right{display:flex;align-items:center;gap:8px;min-width:0}
     #page .dv-controls button{background:#242424d9;border:1px solid #ffffff30;color:#fff;border-radius:8px;padding:8px 11px;font-size:15px;min-height:36px}
     #page .dv-controls button:hover{background:#e51d36}
+    #page .dv-more-wrap{position:relative}
+    #page .dv-more-menu{display:none;position:absolute;right:0;bottom:44px;z-index:8;min-width:150px;padding:10px;background:#171717;border:1px solid #444;border-radius:10px;box-shadow:0 8px 24px #000b}
+    #page .dv-more-menu.open{display:flex;flex-direction:column;align-items:stretch;gap:9px}
+    #page .dv-more-menu button{width:100%;text-align:left}
+    #page .dv-more-menu .dv-quality,#page .dv-more-menu .dv-speed{justify-content:space-between;font-size:12px}
+    #page .dv-more-menu select{max-width:82px}
     #page .dv-seek{display:block;width:100%;height:4px;margin:0 0 10px;accent-color:#f21d35;cursor:pointer}
     #page #timeDisplay{font-size:12px;color:#eee;white-space:nowrap;font-variant-numeric:tabular-nums}
     #page .dv-controls select{background:#242424;color:white;border:1px solid #ffffff40;border-radius:6px;padding:7px 4px;font-size:12px;max-width:78px}
@@ -101,15 +107,20 @@ function renderVideo(v,m) {
           <div class="dv-control-row">
             <div class="dv-control-left">
               <button id="back10Button" aria-label="Rewind 10 seconds" title="10 seconds back">↶ 10</button>
-              <button id="playPause" aria-label="Play or pause">▶</button>
               <button id="forward10Button" aria-label="Forward 10 seconds" title="10 seconds forward">10 ↷</button>
               <button id="muteButton" aria-label="Mute">🔊</button>
               <span id="timeDisplay">0:00 / 0:00</span>
             </div>
             <div class="dv-control-right">
-              <label class="dv-quality">Quality <select id="qualitySelect" aria-label="Video quality"><option value="auto">Auto</option></select></label>
-              <label class="dv-speed">Speed <select id="speedSelect" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
-              <button id="fullscreenButton" aria-label="Fullscreen">⛶</button>
+              <div class="dv-more-wrap">
+                <button id="moreButton" aria-label="More player options" aria-expanded="false" title="More options">⋮</button>
+                <div id="moreMenu" class="dv-more-menu">
+                  <button id="playPause" aria-label="Play or pause">▶ Play / Pause</button>
+                  <label class="dv-quality">Quality <select id="qualitySelect" aria-label="Video quality"><option value="auto">Auto</option></select></label>
+                  <label class="dv-speed">Speed <select id="speedSelect" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+                  <button id="fullscreenButton" aria-label="Fullscreen">⛶ Fullscreen</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -155,7 +166,19 @@ function setupCustomControls(video) {
   const speed=document.getElementById("speedSelect");
   const quality=document.getElementById("qualitySelect");
   const fullscreen=document.getElementById("fullscreenButton");
+  const moreButton=document.getElementById("moreButton");
+  const moreMenu=document.getElementById("moreMenu");
   if(!shell||!video)return;
+  moreButton.addEventListener("click",e=>{
+    e.stopPropagation();
+    const opened=moreMenu.classList.toggle("open");
+    moreButton.setAttribute("aria-expanded",String(opened));
+  });
+  moreMenu.addEventListener("click",e=>e.stopPropagation());
+  document.addEventListener("click",()=>{
+    moreMenu.classList.remove("open");
+    moreButton.setAttribute("aria-expanded","false");
+  });
   const fmt=n=>{if(!Number.isFinite(n))return "0:00";const x=Math.max(0,Math.floor(n));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0");};
   const sync=()=>{
     const playing=!video.paused&&!video.ended;
