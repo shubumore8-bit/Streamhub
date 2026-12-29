@@ -107,72 +107,7 @@
     </a>
   </header>
 
-  <main class="video-container">
-
-    <!-- Banner ad above player -->
-    <div id="videoBannerAd" class="ad-slot mnd-ad-slot"><div data-mndbanid="2e346c96-868a-4cde-8538-0df02f5792e8"></div></div>
-
-    <!-- Main video player -->
-    <div class="player-wrapper">
-      <video
-        id="mainVideo"
-        class="video-js vjs-default-skin vjs-big-play-centered"
-        controls
-        playsinline
-        preload="metadata"
-      ></video>
-    </div>
-
-    <!-- Banner ad below player -->
-    <div id="playerBottomAd" class="ad-slot mnd-ad-slot"><div data-mndbanid="fa0b67e9-476a-4d90-af9d-4d738f94a02e"></div></div>
-
-    <h1 id="videoTitle" class="video-heading">Loading video...</h1>
-
-    <div id="videoInfo"></div>
-
-    <div class="action-buttons">
-      <button id="likeButton" type="button">❤️ Like</button>
-      <button id="commentsButton" type="button">💬 Comments</button>
-      <button id="shareButton" type="button">🔗 Share</button>
-    </div>
-
-    <section>
-      <h3 class="section-title">Description</h3>
-      <div id="videoDescription">Loading...</div>
-    </section>
-
-    <section>
-      <h3 class="section-title">Related Videos</h3>
-      <div id="randomVideos"></div>
-    </section>
-
-    <!-- Banner ad below related videos -->
-    
-
-    <section id="commentsSection">
-      <h3 class="section-title">Comments</h3>
-
-      <form id="commentForm">
-        <textarea
-          id="commentInput"
-          placeholder="Write a comment..."
-          rows="3"
-          required
-          style="box-sizing:border-box;width:100%;padding:12px;background:#171717;color:white;border:1px solid #333;border-radius:8px;"
-        ></textarea>
-
-        <button
-          type="submit"
-          style="margin-top:10px;padding:10px 18px;background:#f21d35;color:white;border:0;border-radius:8px;"
-        >
-          Post Comment
-        </button>
-      </form>
-
-      <div id="commentsList"></div>
-    </section>
-
-  </main>
+  <main id="page" class="video-container"></main>
 
   <footer style="padding:20px;text-align:center;color:#888;">
     © <span id="footerYear"></span> DesiVexa
@@ -191,37 +126,7 @@
   <!-- IMPORTANT: video.js uses ES module imports, so load it as a module. -->
   <script type="module" src="video.js"></script>
 
-  <script>
-    document.getElementById("footerYear").textContent =
-      new Date().getFullYear();
-
-    document.getElementById("commentsButton").addEventListener("click", function () {
-      document.getElementById("commentsSection").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    });
-
-    document.getElementById("shareButton").addEventListener("click", async function () {
-      const shareData = {
-        title: document.title,
-        url: window.location.href
-      };
-
-      try {
-        if (navigator.share) {
-          await navigator.share(shareData);
-        } else if (navigator.clipboard) {
-          await navigator.clipboard.writeText(window.location.href);
-          alert("Video link copied!");
-        } else {
-          prompt("Copy video link:", window.location.href);
-        }
-      } catch (error) {
-        console.log("Share cancelled or unavailable.");
-      }
-    });
-  </script>
+  <script>document.getElementById("footerYear").textContent = new Date().getFullYear();</script>
 
 </body>
 </html>
