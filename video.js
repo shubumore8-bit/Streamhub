@@ -3,7 +3,6 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const MEDIA_FUNCTION = `${SUPABASE_URL}/functions/v1/get-video-media`;
-const VAST_TAG_URL = "https://vast.yomeno.xyz/vast?spot_id=1504496";
 const videoId = new URLSearchParams(location.search).get("id");
 let currentVideo = null;
 let visitorId = localStorage.getItem("desivexa_visitor_id");
@@ -69,7 +68,7 @@ function renderVideo(v,m) {
     #page #mainVideo{touch-action:pan-y pinch-zoom}
     #page .dv-player{touch-action:pan-y pinch-zoom}
     #page .dv-player video{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}
-    #page #imaAdContainer{touch-action:pan-y}
+
     #page .dv-controls{touch-action:pan-y}
     #page .dv-player{position:relative;background:#000;overflow:hidden;border-radius:12px;box-shadow:0 12px 35px #0009}
     #page .dv-player video{width:100%;display:block;max-height:75vh;min-height:210px;object-fit:contain}
@@ -101,7 +100,6 @@ function renderVideo(v,m) {
       <div id="playerShell" class="dv-player">
         <video id="mainVideo" playsinline preload="metadata" webkit-playsinline poster="${esc(thumb)}" style="width:100%;max-height:75vh;min-height:200px;background:#000;display:block;object-fit:contain">${m.videoUrl?`<source src="${esc(m.videoUrl)}">`:""}Your browser does not support video playback.</video>
         <button id="bigPlay" class="dv-big-play" aria-label="Play video">▶</button>
-        <div id="imaAdContainer" style="display:none;position:absolute;inset:0;z-index:5;background:#000"></div>
         <div id="playerControls" class="dv-controls">
           <input id="seekBar" class="dv-seek" type="range" min="0" max="1000" value="0" aria-label="Seek video">
           <div class="dv-control-row">
@@ -126,10 +124,7 @@ function renderVideo(v,m) {
         </div>
       </div>
     </div>
-    <p id="playerLoading" style="display:none;color:#aaa">Video loading…</p><p id="playerError" style="color:#f88;font-size:12px"></p><p id="adStatus" style="display:none;color:#aaa">Advertisement</p>
-    <div id="videoBannerAd" class="mnd-ad-slot" style="min-height:90px;margin:18px 0;display:flex;align-items:center;justify-content:center"><div data-mndbanid="2e346c96-868a-4cde-8538-0df02f5792e8"></div></div>
-    ${!m.videoUrl?'<p style="color:#f88">Video URL nahi mili. Supabase media function/storage path check karein.</p>':""}
-    <div id="playerBottomAd" class="mnd-ad-slot" style="min-height:90px;margin:18px 0;display:flex;align-items:center;justify-content:center"><div data-mndbanid="fa0b67e9-476a-4d90-af9d-4d738f94a02e"></div></div>
+    <p id="playerLoading" style="display:none;color:#aaa">Video loading…</p><p id="playerError" style="color:#f88;font-size:12px"></p>${!m.videoUrl?'<p style="color:#f88">Video URL nahi mili. Supabase media function/storage path check karein.</p>':""}
     <h1 style="font-size:21px">${esc(v.title || "Untitled video")}</h1>
     <p style="color:#aaa">👁 <span id="viewsCount">${views(v.views)}</span> views ${v.category?" · "+esc(cats(v.category).join(" · ")):""}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0">
@@ -137,12 +132,9 @@ function renderVideo(v,m) {
     </div>
     ${v.description?`<section style="background:#151515;padding:14px;border-radius:9px;white-space:pre-wrap">${esc(v.description)}</section>`:""}
     <section style="margin-top:28px"><h2>Related Videos</h2><div id="randomVideos" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">Loading related videos...</div></section>
-    <div class="native-ad-slot" aria-label="Sponsored content" style="margin:18px 0;overflow:hidden;text-align:center"><div data-mndazid="d8fe8892-0743-402c-8ccf-ce46c9c4499e"></div></div>
     <section id="commentsSection" style="margin-top:35px;scroll-margin-top:70px"><h2>Comments</h2><form id="commentForm"><textarea id="commentInput" required maxlength="2000" placeholder="Apna comment likhein..." style="box-sizing:border-box;width:100%;min-height:90px;background:#171717;color:white;padding:12px"></textarea><button type="submit">Post Comment</button></form><div id="commentsList">Loading comments...</div></section>
     <footer style="text-align:center;color:#777;margin:30px">© ${new Date().getFullYear()} DesiVexa</footer>
-  </div>`;
-  setupBannerAd();
-  document.getElementById("likeButton").onclick=()=>toggleLike(v.id);
+  </div>`;document.getElementById("likeButton").onclick=()=>toggleLike(v.id);
   document.getElementById("commentButton").onclick=()=>document.getElementById("commentsSection").scrollIntoView({behavior:"smooth"});
   document.getElementById("shareButton").onclick=shareVideo;
   document.getElementById("commentForm").onsubmit=e=>submitComment(e,v.id);
@@ -150,9 +142,7 @@ function renderVideo(v,m) {
   player.addEventListener("error",()=>{document.getElementById("playerError").textContent="Video play nahi ho paayi. URL, Storage access aur network check karein.";});
   player.addEventListener("waiting",()=>{document.getElementById("playerLoading").style.display="block";});
   player.addEventListener("playing",()=>{document.getElementById("playerLoading").style.display="none";});
-  setupCustomControls(player);
-  setupVastPreRoll();
-}
+  setupCustomControls(player);}
 
 function setupCustomControls(video) {
   const shell=document.getElementById("playerShell");
@@ -193,7 +183,7 @@ function setupCustomControls(video) {
   play.addEventListener("click",toggle);big.addEventListener("click",toggle);
   back10.addEventListener("click",()=>{if(Number.isFinite(video.duration))video.currentTime=Math.max(0,video.currentTime-10);});
   forward10.addEventListener("click",()=>{if(Number.isFinite(video.duration))video.currentTime=Math.min(video.duration,video.currentTime+10);});
-  video.addEventListener("click",()=>{if(document.getElementById("imaAdContainer").style.display==="block")return;toggle();});
+  video.addEventListener("click",()=>{toggle();});
   video.addEventListener("play",sync);video.addEventListener("pause",sync);video.addEventListener("timeupdate",sync);
   video.addEventListener("loadedmetadata",sync);video.addEventListener("durationchange",sync);video.addEventListener("volumechange",sync);
   seek.addEventListener("input",()=>{if(video.duration)video.currentTime=Number(seek.value)/1000*video.duration;});
@@ -206,68 +196,6 @@ function setupCustomControls(video) {
   });
   document.addEventListener("fullscreenchange",()=>{fullscreen.textContent=document.fullscreenElement?"⛶":"⛶";});
   sync();
-}
-
-function setupBannerAd() {
-  // Load the Mondiad renderers after video.js has inserted the banner/native slots.
-  const loadOnce = (id, src) => {
-    if (document.getElementById(id)) return;
-    const s = document.createElement("script");
-    s.id = id;
-    s.async = true;
-    s.src = src;
-    document.body.appendChild(s);
-  };
-  loadOnce("mondiad-banner-js", "https://ss.mrmnd.com/banner.js");
-  loadOnce("mondiad-native-js", "https://ss.mrmnd.com/native.js");
-}
-
-function setupVastPreRoll() {
-  const video=document.getElementById("mainVideo"), box=document.getElementById("imaAdContainer"), status=document.getElementById("adStatus");
-  if(!video || !box || !window.google?.ima) { console.warn("Google IMA SDK unavailable; skipping VAST ad."); return; }
-  const shell=document.getElementById("playerShell");
-  let requested=false, adPlaying=false, shouldResume=false, manager=null, timer=null, adFinished=false;
-  function resume() {
-    if(adFinished)return;
-    adFinished=true;
-    if(timer) clearTimeout(timer);
-    adPlaying=false; if(shell)shell.classList.remove("is-ad"); box.style.display="none"; box.style.opacity="0"; box.style.pointerEvents="none";
-    status.style.display="none";
-    if(shouldResume) {
-      shouldResume=false;
-      video.play().catch(()=>{});
-    }
-  }
-  function fail(reason,e) { console.warn("[VAST]",reason,e||""); resume(); }
-  function request() {
-    if(requested)return; requested=true; adFinished=false;
-    try {
-      box.style.display="block"; box.style.opacity="0"; box.style.pointerEvents="none";
-      const display=new google.ima.AdDisplayContainer(box,video); display.initialize();
-      const loader=new google.ima.AdsLoader(display);
-      loader.addEventListener(google.ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED,event=>{
-        if(adFinished)return;
-        try {
-          manager=event.getAdsManager(video);
-          manager.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,e=>fail("Ad manager error",e));
-          manager.addEventListener(google.ima.AdEvent.Type.CONTENT_RESUME_REQUESTED,resume);
-          manager.addEventListener(google.ima.AdEvent.Type.ALL_ADS_COMPLETED,resume);
-          manager.addEventListener(google.ima.AdEvent.Type.STARTED,()=>{if(adFinished)return;adPlaying=true;if(shell)shell.classList.add("is-ad");if(timer)clearTimeout(timer);box.style.opacity="1";box.style.pointerEvents="auto";status.style.display="block";});
-          manager.addEventListener(google.ima.AdEvent.Type.SKIPPED,resume);
-          manager.init(Math.max(1,video.clientWidth),Math.max(1,video.clientHeight),google.ima.ViewMode.NORMAL); manager.start();
-        } catch(e){fail("Could not start ad",e);}
-      },false);
-      loader.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,e=>fail("VAST request failed",e),false);
-      const req=new google.ima.AdsRequest(); req.adTagUrl=VAST_TAG_URL;
-      req.linearAdSlotWidth=Math.max(1,video.clientWidth||640); req.linearAdSlotHeight=Math.max(1,video.clientHeight||360);
-      req.nonLinearAdSlotWidth=req.linearAdSlotWidth; req.nonLinearAdSlotHeight=Math.max(50,Math.round(req.linearAdSlotHeight/3));
-      req.setAdWillAutoPlay(false); req.setAdWillPlayMuted(false); loader.requestAds(req);
-      // Do not make viewers wait on a slow or unfilled ad response.
-      timer=setTimeout(()=>fail("Ad took too long; continuing video"),3500);
-    } catch(e){fail("IMA setup failed",e);}
-  }
-  video.addEventListener("play",function firstPlay(){if(requested)return;shouldResume=true;video.pause();request();});
-  window.addEventListener("resize",()=>{if(manager&&adPlaying)try{manager.resize(Math.max(1,video.clientWidth),Math.max(1,video.clientHeight),google.ima.ViewMode.NORMAL);}catch(e){console.warn(e);}});
 }
 
 async function recordView(id) {
