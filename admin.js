@@ -1002,43 +1002,133 @@ $("thumbnailFile")?.addEventListener("change", () => {
   else if (adminSelectedThumbnail) showAdminThumbnailStatus("Automatic thumbnail selected.");
 });
 
-// Upload with live progress feedback (XHR exposes upload progress; fetch does not).
-function uploadVideoToAIC(file, accessToken, onProgress) {
+// Resumable multipart upload: 10 MiB parts stay below Cloudflare Free's 100 MB request limit.
+function xhrUploadPart(url, blob, accessToken, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    const url = `${AIC_WORKER_URL}/upload?filename=${encodeURIComponent(file.name || "video.mp4")}`;
-    const startedAt = Date.now();
-    xhr.open("POST", url, true);
+    xhr.open("PUT", url, true);
     xhr.setRequestHeader("Authorization", `Bearer ${accessToken}`);
-    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
-    xhr.upload.onprogress = (event) => {
-      if (!event.lengthComputable) {
-        onProgress("Video upload ho rahi hai…");
-        return;
-      }
-      const percent = Math.min(100, Math.round((event.loaded / event.total) * 100));
-      const elapsed = Math.max(1, (Date.now() - startedAt) / 1000);
-      const mbps = (event.loaded / 1024 / 1024 / elapsed).toFixed(2);
-      const remaining = event.loaded > 0
-        ? Math.max(0, Math.ceil((event.total - event.loaded) / (event.loaded / elapsed)))
-        : 0;
-      onProgress(`Video upload: ${percent}% • ${(event.loaded / 1024 / 1024).toFixed(1)} / ${(event.total / 1024 / 1024).toFixed(1)} MB • ${mbps} MB/s • lagbhag ${remaining}s baaki`);
+    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.upload.onprogress = event => {
+      if (event.lengthComputable) onProgress(event.loaded);
     };
     xhr.onload = () => {
       let result = {};
       try { result = JSON.parse(xhr.responseText || "{}"); } catch (_) {}
-      if (xhr.status >= 200 && xhr.status < 300 && result.success && result.playbackUrl && result.key) {
-        resolve(result);
+      if (xhr.status >= 200 && xhr.status < 300 && result.success && result.etag) {
+        resolve({ partNumber: result.partNumber, etag: result.etag });
       } else {
-        reject(new Error(result.error || `AIC video upload failed (${xhr.status}).`));
+        reject(new Error(result.error || `Multipart part upload failed (${xhr.status}).`));
       }
     };
-    xhr.onerror = () => reject(new Error("Network error: upload connection toot gaya. Network check karke dobara try karo."));
-    xhr.onabort = () => reject(new Error("Upload cancel ho gaya."));
-    xhr.ontimeout = () => reject(new Error("Upload timeout. Stable Wi-Fi ya fast network se dobara try karo."));
+    xhr.onerror = () => reject(new Error("Network error: chunk upload connection toot gaya."));
+    xhr.onabort = () => reject(new Error("Chunk upload cancel ho gaya."));
+    xhr.ontimeout = () => reject(new Error("Chunk upload timeout."));
     xhr.timeout = 0;
-    xhr.send(file);
+    xhr.send(blob);
   });
+}
+
+async function uploadVideoToAIC(file, accessToken, onProgress) {
+  const PART_SIZE = 10 * 1024 * 1024;
+  const CONCURRENCY = 3;
+  const totalParts = Math.ceil(file.size / PART_SIZE);
+  let uploadId = "";
+  let key = "";
+  const loadedByPart = new Array(totalParts).fill(0);
+  const completedParts = new Array(totalParts);
+  const startedAt = Date.now();
+
+  const report = () => {
+    const loaded = loadedByPart.reduce((sum, value) => sum + value, 0);
+    const percent = Math.min(100, Math.round((loaded / file.size) * 100));
+    const elapsed = Math.max(1, (Date.now() - startedAt) / 1000);
+    const speed = loaded / 1024 / 1024 / elapsed;
+    const remaining = loaded > 0 ? Math.ceil((file.size - loaded) / (loaded / elapsed)) : 0;
+    onProgress(`Video upload: ${percent}% • ${(loaded / 1024 / 1024).toFixed(1)} / ${(file.size / 1024 / 1024).toFixed(1)} MB • ${speed.toFixed(2)} MB/s • lagbhag ${remaining}s baaki`);
+  };
+
+  const api = async (endpoint, options = {}) => {
+    const response = await fetch(`${AIC_WORKER_URL}${endpoint}`, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        ...(options.headers || {})
+      }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || `AIC multipart request failed (${response.status}).`);
+    }
+    return data;
+  };
+
+  try {
+    const created = await api(`/multipart/create?filename=${encodeURIComponent(file.name || "video.mp4")}`, {
+      method: "POST"
+    });
+    uploadId = created.uploadId;
+    key = created.key;
+    if (!uploadId || !key) throw new Error("Storage ne multipart upload ID return nahi kiya.");
+
+    let nextPart = 0;
+    const uploadWorker = async () => {
+      while (true) {
+        const index = nextPart++;
+        if (index >= totalParts) return;
+        const partNumber = index + 1;
+        const start = index * PART_SIZE;
+        const end = Math.min(start + PART_SIZE, file.size);
+        const blob = file.slice(start, end);
+        const partURL = `${AIC_WORKER_URL}/multipart/part?key=${encodeURIComponent(key)}&uploadId=${encodeURIComponent(uploadId)}&partNumber=${partNumber}`;
+
+        let lastError;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            const part = await xhrUploadPart(partURL, blob, accessToken, loaded => {
+              loadedByPart[index] = loaded;
+              report();
+            });
+            loadedByPart[index] = blob.size;
+            completedParts[index] = part;
+            report();
+            lastError = null;
+            break;
+          } catch (error) {
+            lastError = error;
+            loadedByPart[index] = 0;
+            report();
+            if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+          }
+        }
+        if (lastError) throw new Error(`Part ${partNumber}/${totalParts} fail hua: ${lastError.message}`);
+      }
+    };
+
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, totalParts) }, uploadWorker));
+    onProgress("Saare chunks upload ho gaye. Video finalize ho rahi hai…");
+
+    const completed = await api("/multipart/complete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key, uploadId, parts: completedParts })
+    });
+
+    onProgress("Video storage mein successfully save ho gayi.");
+    return completed;
+  } catch (error) {
+    if (uploadId && key) {
+      try {
+        await fetch(`${AIC_WORKER_URL}/multipart/abort?key=${encodeURIComponent(key)}&uploadId=${encodeURIComponent(uploadId)}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+      } catch (abortError) {
+        console.warn("Multipart abort failed:", abortError);
+      }
+    }
+    throw error;
+  }
 }
 
 // ADMIN VIDEO UPLOAD
