@@ -67,14 +67,47 @@ function renderVideo(v,m) {
     #page button:disabled{opacity:.55;cursor:wait}
     #page button:focus-visible,#page a:focus-visible{outline:2px solid #f21d35;outline-offset:3px}
     #page #mainVideo{touch-action:pan-y}
+    #page .dv-player{position:relative;background:#000;overflow:hidden;border-radius:12px;box-shadow:0 12px 35px #0009}
+    #page .dv-player video{width:100%;display:block;max-height:75vh;min-height:210px;object-fit:contain}
+    #page .dv-controls{position:absolute;left:0;right:0;bottom:0;padding:42px 13px 12px;background:linear-gradient(transparent,#000e 40%,#000f);opacity:1;transition:opacity .2s;z-index:4}
+    #page .dv-control-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #page .dv-control-left,#page .dv-control-right{display:flex;align-items:center;gap:8px;min-width:0}
+    #page .dv-controls button{background:#242424d9;border:1px solid #ffffff30;color:#fff;border-radius:8px;padding:8px 11px;font-size:15px;min-height:36px}
+    #page .dv-controls button:hover{background:#e51d36}
+    #page .dv-seek{display:block;width:100%;height:4px;margin:0 0 10px;accent-color:#f21d35;cursor:pointer}
+    #page #timeDisplay{font-size:12px;color:#eee;white-space:nowrap;font-variant-numeric:tabular-nums}
+    #page .dv-controls select{background:#242424;color:white;border:1px solid #ffffff40;border-radius:6px;padding:7px 4px;font-size:12px;max-width:78px}
+    #page .dv-quality,#page .dv-speed{font-size:11px;color:#ddd;display:flex;align-items:center;gap:4px}
+    #page .dv-big-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;border:1px solid #ffffff80;background:#e51d36e8;color:white;font-size:27px;z-index:3;display:grid;place-items:center;box-shadow:0 5px 25px #0009}
+    #page .dv-player.is-playing .dv-big-play{display:none}
+    #page .dv-player.is-ad .dv-controls,#page .dv-player.is-ad .dv-big-play{display:none}
+    @media(max-width:600px){#page .dv-player video{min-height:190px;max-height:58vh}#page .dv-controls{padding:35px 8px 8px}#page .dv-controls button{padding:6px 8px;min-height:32px}#page .dv-control-left,#page .dv-control-right{gap:5px}#page .dv-controls select{max-width:65px;padding:6px 2px}#page .dv-quality,#page .dv-speed{font-size:10px}#page #timeDisplay{font-size:10px}}
     #page #playerError{overflow-wrap:anywhere}
     @media(max-width:600px){#page{padding:8px!important}#page h1{font-size:19px!important}#page #mainVideo{min-height:180px;max-height:58vh}}
   </style>
   <div style="background:#080808;color:#fff;min-height:100vh;padding:12px;font-family:Arial,sans-serif">
     <div style="display:flex;justify-content:space-between;margin-bottom:15px"><a href="index.html" style="color:#f33;font-size:24px;font-weight:bold;text-decoration:none">DesiVexa</a><a href="index.html" style="color:white;text-decoration:none">Home</a></div>
     <div style="position:relative;background:#000;border-radius:10px;overflow:hidden">
-      <video id="mainVideo" controls playsinline preload="metadata" webkit-playsinline poster="${esc(thumb)}" style="width:100%;max-height:75vh;min-height:200px;background:#000;display:block;object-fit:contain">${m.videoUrl?`<source src="${esc(m.videoUrl)}">`:""}Your browser does not support video playback.</video>
-      <div id="imaAdContainer" style="display:none;position:absolute;inset:0;z-index:5;background:#000"></div>
+      <div id="playerShell" class="dv-player">
+        <video id="mainVideo" playsinline preload="metadata" webkit-playsinline poster="${esc(thumb)}" style="width:100%;max-height:75vh;min-height:200px;background:#000;display:block;object-fit:contain">${m.videoUrl?`<source src="${esc(m.videoUrl)}">`:""}Your browser does not support video playback.</video>
+        <button id="bigPlay" class="dv-big-play" aria-label="Play video">▶</button>
+        <div id="imaAdContainer" style="display:none;position:absolute;inset:0;z-index:5;background:#000"></div>
+        <div id="playerControls" class="dv-controls">
+          <input id="seekBar" class="dv-seek" type="range" min="0" max="1000" value="0" aria-label="Seek video">
+          <div class="dv-control-row">
+            <div class="dv-control-left">
+              <button id="playPause" aria-label="Play or pause">▶</button>
+              <button id="muteButton" aria-label="Mute">🔊</button>
+              <span id="timeDisplay">0:00 / 0:00</span>
+            </div>
+            <div class="dv-control-right">
+              <label class="dv-quality">Quality <select id="qualitySelect" aria-label="Video quality"><option value="auto">Auto</option></select></label>
+              <label class="dv-speed">Speed <select id="speedSelect" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+              <button id="fullscreenButton" aria-label="Fullscreen">⛶</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <p id="playerLoading" style="display:none;color:#aaa">Video loading…</p><p id="playerError" style="color:#f88;font-size:12px"></p><p id="adStatus" style="display:none;color:#aaa">Advertisement</p>
     <div id="videoBannerAd" class="mnd-ad-slot" style="min-height:90px;margin:18px 0;display:flex;align-items:center;justify-content:center"><div data-mndbanid="2e346c96-868a-4cde-8538-0df02f5792e8"></div></div>
@@ -100,7 +133,46 @@ function renderVideo(v,m) {
   player.addEventListener("error",()=>{document.getElementById("playerError").textContent="Video play nahi ho paayi. URL, Storage access aur network check karein.";});
   player.addEventListener("waiting",()=>{document.getElementById("playerLoading").style.display="block";});
   player.addEventListener("playing",()=>{document.getElementById("playerLoading").style.display="none";});
+  setupCustomControls(player);
   setupVastPreRoll();
+}
+
+function setupCustomControls(video) {
+  const shell=document.getElementById("playerShell");
+  const play=document.getElementById("playPause");
+  const big=document.getElementById("bigPlay");
+  const seek=document.getElementById("seekBar");
+  const time=document.getElementById("timeDisplay");
+  const mute=document.getElementById("muteButton");
+  const speed=document.getElementById("speedSelect");
+  const quality=document.getElementById("qualitySelect");
+  const fullscreen=document.getElementById("fullscreenButton");
+  if(!shell||!video)return;
+  const fmt=n=>{if(!Number.isFinite(n))return "0:00";const x=Math.max(0,Math.floor(n));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0");};
+  const sync=()=>{
+    const playing=!video.paused&&!video.ended;
+    shell.classList.toggle("is-playing",playing);
+    play.textContent=playing?"Ⅱ":"▶";big.textContent=playing?"Ⅱ":"▶";
+    const duration=video.duration||0;
+    seek.value=duration?String(Math.round(video.currentTime/duration*1000)):"0";
+    time.textContent=fmt(video.currentTime)+" / "+fmt(duration);
+    mute.textContent=(video.muted||video.volume===0)?"🔇":"🔊";
+  };
+  const toggle=()=>{if(video.paused)video.play().catch(()=>{});else video.pause();};
+  play.addEventListener("click",toggle);big.addEventListener("click",toggle);
+  video.addEventListener("click",()=>{if(!document.getElementById("imaAdContainer").matches(":not([style*='display: block'])"))return;toggle();});
+  video.addEventListener("play",sync);video.addEventListener("pause",sync);video.addEventListener("timeupdate",sync);
+  video.addEventListener("loadedmetadata",sync);video.addEventListener("durationchange",sync);video.addEventListener("volumechange",sync);
+  seek.addEventListener("input",()=>{if(video.duration)video.currentTime=Number(seek.value)/1000*video.duration;});
+  mute.addEventListener("click",()=>{video.muted=!video.muted;sync();});
+  speed.addEventListener("change",()=>{video.playbackRate=Number(speed.value)||1;});
+  quality.addEventListener("change",()=>{quality.value="auto";});
+  fullscreen.addEventListener("click",async()=>{
+    try{if(document.fullscreenElement)await document.exitFullscreen();else if(shell.requestFullscreen)await shell.requestFullscreen();else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();}
+    catch(e){console.warn("Fullscreen unavailable",e);}
+  });
+  document.addEventListener("fullscreenchange",()=>{fullscreen.textContent=document.fullscreenElement?"⛶":"⛶";});
+  sync();
 }
 
 function setupBannerAd() {
