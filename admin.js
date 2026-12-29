@@ -1002,6 +1002,45 @@ $("thumbnailFile")?.addEventListener("change", () => {
   else if (adminSelectedThumbnail) showAdminThumbnailStatus("Automatic thumbnail selected.");
 });
 
+// Upload with live progress feedback (XHR exposes upload progress; fetch does not).
+function uploadVideoToAIC(file, accessToken, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const url = `${AIC_WORKER_URL}/upload?filename=${encodeURIComponent(file.name || "video.mp4")}`;
+    const startedAt = Date.now();
+    xhr.open("POST", url, true);
+    xhr.setRequestHeader("Authorization", `Bearer ${accessToken}`);
+    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    xhr.upload.onprogress = (event) => {
+      if (!event.lengthComputable) {
+        onProgress("Video upload ho rahi hai…");
+        return;
+      }
+      const percent = Math.min(100, Math.round((event.loaded / event.total) * 100));
+      const elapsed = Math.max(1, (Date.now() - startedAt) / 1000);
+      const mbps = (event.loaded / 1024 / 1024 / elapsed).toFixed(2);
+      const remaining = event.loaded > 0
+        ? Math.max(0, Math.ceil((event.total - event.loaded) / (event.loaded / elapsed)))
+        : 0;
+      onProgress(`Video upload: ${percent}% • ${(event.loaded / 1024 / 1024).toFixed(1)} / ${(event.total / 1024 / 1024).toFixed(1)} MB • ${mbps} MB/s • lagbhag ${remaining}s baaki`);
+    };
+    xhr.onload = () => {
+      let result = {};
+      try { result = JSON.parse(xhr.responseText || "{}"); } catch (_) {}
+      if (xhr.status >= 200 && xhr.status < 300 && result.success && result.playbackUrl && result.key) {
+        resolve(result);
+      } else {
+        reject(new Error(result.error || `AIC video upload failed (${xhr.status}).`));
+      }
+    };
+    xhr.onerror = () => reject(new Error("Network error: upload connection toot gaya. Network check karke dobara try karo."));
+    xhr.onabort = () => reject(new Error("Upload cancel ho gaya."));
+    xhr.ontimeout = () => reject(new Error("Upload timeout. Stable Wi-Fi ya fast network se dobara try karo."));
+    xhr.timeout = 0;
+    xhr.send(file);
+  });
+}
+
 // ADMIN VIDEO UPLOAD
 $("uploadForm")?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -1045,21 +1084,9 @@ $("uploadForm")?.addEventListener("submit", async (event) => {
     const accessToken = sessionData.session?.access_token;
     if (!accessToken) throw new Error("Admin session token nahi mila. Dobara login karo.");
 
-    const videoUploadResponse = await fetch(
-      `${AIC_WORKER_URL}/upload?filename=${encodeURIComponent(videoFile.name || "video.mp4")}`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": videoFile.type || "application/octet-stream"
-        },
-        body: videoFile
-      }
-    );
-    const uploadedVideo = await videoUploadResponse.json().catch(() => ({}));
-    if (!videoUploadResponse.ok || !uploadedVideo.success || !uploadedVideo.playbackUrl || !uploadedVideo.key) {
-      throw new Error(uploadedVideo.error || `AIC video upload failed (${videoUploadResponse.status}).`);
-    }
+    const uploadedVideo = await uploadVideoToAIC(videoFile, accessToken, (progressText) => {
+      message(uploadMessage, progressText);
+    });
     uploadedVideoPath = uploadedVideo.key;
 
     let thumbnailURL = null;
