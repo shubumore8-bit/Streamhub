@@ -66,7 +66,11 @@ function renderVideo(v,m) {
     #page button{background:#191919;border:1px solid #383838;color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;cursor:pointer}
     #page button:disabled{opacity:.55;cursor:wait}
     #page button:focus-visible,#page a:focus-visible{outline:2px solid #f21d35;outline-offset:3px}
-    #page #mainVideo{touch-action:pan-y}
+    #page #mainVideo{touch-action:pan-y pinch-zoom}
+    #page .dv-player{touch-action:pan-y pinch-zoom}
+    #page .dv-player video{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}
+    #page #imaAdContainer{touch-action:pan-y}
+    #page .dv-controls{touch-action:pan-y}
     #page .dv-player{position:relative;background:#000;overflow:hidden;border-radius:12px;box-shadow:0 12px 35px #0009}
     #page .dv-player video{width:100%;display:block;max-height:75vh;min-height:210px;object-fit:contain}
     #page .dv-controls{position:absolute;left:0;right:0;bottom:0;padding:42px 13px 12px;background:linear-gradient(transparent,#000e 40%,#000f);opacity:1;transition:opacity .2s;z-index:4}
@@ -193,8 +197,10 @@ function setupVastPreRoll() {
   const video=document.getElementById("mainVideo"), box=document.getElementById("imaAdContainer"), status=document.getElementById("adStatus");
   if(!video || !box || !window.google?.ima) { console.warn("Google IMA SDK unavailable; skipping VAST ad."); return; }
   const shell=document.getElementById("playerShell");
-  let requested=false, adPlaying=false, shouldResume=false, manager=null, timer=null;
+  let requested=false, adPlaying=false, shouldResume=false, manager=null, timer=null, adFinished=false;
   function resume() {
+    if(adFinished)return;
+    adFinished=true;
     if(timer) clearTimeout(timer);
     adPlaying=false; if(shell)shell.classList.remove("is-ad"); box.style.display="none"; box.style.opacity="0"; box.style.pointerEvents="none";
     status.style.display="none";
@@ -205,18 +211,19 @@ function setupVastPreRoll() {
   }
   function fail(reason,e) { console.warn("[VAST]",reason,e||""); resume(); }
   function request() {
-    if(requested)return; requested=true;
+    if(requested)return; requested=true; adFinished=false;
     try {
       box.style.display="block"; box.style.opacity="0"; box.style.pointerEvents="none";
       const display=new google.ima.AdDisplayContainer(box,video); display.initialize();
       const loader=new google.ima.AdsLoader(display);
       loader.addEventListener(google.ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED,event=>{
+        if(adFinished)return;
         try {
           manager=event.getAdsManager(video);
           manager.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,e=>fail("Ad manager error",e));
           manager.addEventListener(google.ima.AdEvent.Type.CONTENT_RESUME_REQUESTED,resume);
           manager.addEventListener(google.ima.AdEvent.Type.ALL_ADS_COMPLETED,resume);
-          manager.addEventListener(google.ima.AdEvent.Type.STARTED,()=>{adPlaying=true;if(shell)shell.classList.add("is-ad");if(timer)clearTimeout(timer);box.style.opacity="1";box.style.pointerEvents="auto";status.style.display="block";});
+          manager.addEventListener(google.ima.AdEvent.Type.STARTED,()=>{if(adFinished)return;adPlaying=true;if(shell)shell.classList.add("is-ad");if(timer)clearTimeout(timer);box.style.opacity="1";box.style.pointerEvents="auto";status.style.display="block";});
           manager.addEventListener(google.ima.AdEvent.Type.SKIPPED,resume);
           manager.init(Math.max(1,video.clientWidth),Math.max(1,video.clientHeight),google.ima.ViewMode.NORMAL); manager.start();
         } catch(e){fail("Could not start ad",e);}
@@ -226,7 +233,8 @@ function setupVastPreRoll() {
       req.linearAdSlotWidth=Math.max(1,video.clientWidth||640); req.linearAdSlotHeight=Math.max(1,video.clientHeight||360);
       req.nonLinearAdSlotWidth=req.linearAdSlotWidth; req.nonLinearAdSlotHeight=Math.max(50,Math.round(req.linearAdSlotHeight/3));
       req.setAdWillAutoPlay(false); req.setAdWillPlayMuted(false); loader.requestAds(req);
-      timer=setTimeout(()=>fail("Ad timed out; continuing video"),8000);
+      // Do not make viewers wait on a slow or unfilled ad response.
+      timer=setTimeout(()=>fail("Ad took too long; continuing video"),3500);
     } catch(e){fail("IMA setup failed",e);}
   }
   video.addEventListener("play",function firstPlay(){if(requested)return;shouldResume=true;video.pause();request();});
