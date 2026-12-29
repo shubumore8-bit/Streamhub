@@ -12,6 +12,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 
 const ADMIN_UID = "3ec24639-7bbf-4acc-84a8-b0ce18c75159";
 const VIDEO_BUCKET = "videos";
+const AIC_WORKER_URL = "https://desivexa-storage.shubumore8.workers.dev";
 const THUMB_BUCKET = "thumbnails";
 const PAGE_SIZE = 12;
 
@@ -228,6 +229,9 @@ async function getPlayableURL(bucket, storedValue) {
   if (!value) {
     throw new Error("Database mein video_url khaali hai.");
   }
+
+  // AIC Worker playback URLs are already public; do not send them to Supabase Storage.
+  if (value.startsWith(AIC_WORKER_URL + "/video?")) return safeURL(value);
 
   const path = objectPathFromURL(value, bucket);
 
@@ -814,6 +818,33 @@ async function deleteVideo(video, button) {
   setBusy(button, true, "Deleting…");
 
   try {
+    const storedVideoURL = String(video.video_url || "");
+    const isAICVideo = storedVideoURL.startsWith(AIC_WORKER_URL + "/video?");
+    if (isAICVideo) {
+      const key = new URL(storedVideoURL).searchParams.get("key");
+      if (!key) throw new Error("AIC video key nahi mila; database record safe rakha gaya.");
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) throw new Error("Admin session token nahi mila. Dobara login karo.");
+      const deleteResponse = await fetch(`${AIC_WORKER_URL}/delete?key=${encodeURIComponent(key)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      const deleteResult = await deleteResponse.json().catch(() => ({}));
+      if (!deleteResponse.ok || !deleteResult.success) {
+        throw new Error(deleteResult.error || `AIC video delete failed (${deleteResponse.status}). Database record safe rakha gaya.`);
+      }
+    } else {
+      const videoPath = storagePathForDelete(storedVideoURL, VIDEO_BUCKET);
+      if (videoPath) {
+        const { error: storageError } = await supabase.storage
+          .from(VIDEO_BUCKET)
+          .remove([videoPath]);
+        if (storageError) throw storageError;
+      }
+    }
+
     const { data, error } = await supabase
       .from("videos")
       .delete()
@@ -822,19 +853,7 @@ async function deleteVideo(video, button) {
 
     if (error) throw error;
     if (!data?.length) {
-      throw new Error("Video delete nahi hui. Permissions check karo.");
-    }
-
-    const videoPath = storagePathForDelete(video.video_url, VIDEO_BUCKET);
-
-    if (videoPath) {
-      const { error: storageError } = await supabase.storage
-        .from(VIDEO_BUCKET)
-        .remove([videoPath]);
-
-      if (storageError) {
-        console.warn("Video file remove nahi hui:", storageError.message);
-      }
+      throw new Error("Video file delete ho gayi, lekin database record delete nahi hua. Refresh karke check karo.");
     }
 
     const thumbPath = storagePathForDelete(video.thumbnail_url, THUMB_BUCKET);
@@ -1021,13 +1040,27 @@ $("uploadForm")?.addEventListener("submit", async (event) => {
 
     message(uploadMessage, "Video file upload ho rahi hai…");
 
-    const uploadedVideo = await uploadToBucket(
-      VIDEO_BUCKET,
-      videoFile,
-      "uploads"
-    );
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    const accessToken = sessionData.session?.access_token;
+    if (!accessToken) throw new Error("Admin session token nahi mila. Dobara login karo.");
 
-    uploadedVideoPath = uploadedVideo.path;
+    const videoUploadResponse = await fetch(
+      `${AIC_WORKER_URL}/upload?filename=${encodeURIComponent(videoFile.name || "video.mp4")}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": videoFile.type || "application/octet-stream"
+        },
+        body: videoFile
+      }
+    );
+    const uploadedVideo = await videoUploadResponse.json().catch(() => ({}));
+    if (!videoUploadResponse.ok || !uploadedVideo.success || !uploadedVideo.playbackUrl || !uploadedVideo.key) {
+      throw new Error(uploadedVideo.error || `AIC video upload failed (${videoUploadResponse.status}).`);
+    }
+    uploadedVideoPath = uploadedVideo.key;
 
     let thumbnailURL = null;
     let thumbnailToUpload = thumbnailFile || adminSelectedThumbnail;
@@ -1039,16 +1072,12 @@ $("uploadForm")?.addEventListener("submit", async (event) => {
     uploadedThumbPath = uploadedThumb.path;
     thumbnailURL = uploadedThumb.publicUrl || uploadedThumb.path;
 
-    if (!uploadedVideo.publicUrl) {
-      throw new Error("Video public URL create nahi hua.");
-    }
-
     const row = {
       user_id: currentUser.id,
       title,
       category,
       description,
-      video_url: uploadedVideo.publicUrl,
+      video_url: uploadedVideo.playbackUrl,
       thumbnail_url: thumbnailURL,
       published,
       approval_status: published ? "approved" : "pending",
@@ -1075,7 +1104,18 @@ $("uploadForm")?.addEventListener("submit", async (event) => {
     message(uploadMessage, "Upload error: " + error.message);
 
     if (uploadedVideoPath) {
-      await supabase.storage.from(VIDEO_BUCKET).remove([uploadedVideoPath]);
+      try {
+        const { data: cleanupSession } = await supabase.auth.getSession();
+        const cleanupToken = cleanupSession.session?.access_token;
+        if (cleanupToken) {
+          await fetch(`${AIC_WORKER_URL}/delete?key=${encodeURIComponent(uploadedVideoPath)}`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${cleanupToken}` }
+          });
+        }
+      } catch (cleanupError) {
+        console.warn("AIC upload cleanup failed:", cleanupError);
+      }
     }
 
     if (uploadedThumbPath) {
