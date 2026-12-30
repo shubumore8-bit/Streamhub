@@ -126,7 +126,7 @@ function renderVideo(v,m) {
         </div>
       </div>
     </div>
-    <div id="dvVideoBanner" class="dv-video-banner" style="width:100%;max-width:100%;margin:14px auto;text-align:center;overflow:hidden"></div>
+    <div id="dvVideoBanner" class="dv-video-banner" style="width:100%;max-width:100%;margin:14px auto;text-align:center;overflow:hidden"><div class="gdaBhF458814"></div></div>
     <p id="playerLoading" style="display:none;color:#aaa">Video loading…</p><p id="playerError" style="color:#f88;font-size:12px"></p>${!m.videoUrl?'<p style="color:#f88">Video URL nahi mili. Supabase media function/storage path check karein.</p>':""}
     <h1 style="font-size:21px">${esc(v.title || "Untitled video")}</h1>
     <p style="color:#aaa">👁 <span id="viewsCount">${views(v.views)}</span> views ${v.category?" · "+esc(cats(v.category).join(" · ")):""}</p>
