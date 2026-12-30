@@ -150,7 +150,7 @@ function setupPrerollAds(video, videoUrl) {
   const errorEl=document.getElementById("playerError");
   const VAST_TAG="https://go.easrv.cl/vast.go?spaceid=8244287";
   const RESUME_AD_COOLDOWN=5*60*1000;
-  let adsLoader=null, adsManager=null, adsInitialized=false;
+  let adsLoader=null, adsManager=null, adDisplayContainer=null, adsInitialized=false;
   let firstPlay=true, adPlaying=false, contentReady=false, lastAdAt=0;
   let pendingPlay=false;
 
@@ -184,12 +184,12 @@ function setupPrerollAds(video, videoUrl) {
     }
     try{
       if(!adsLoader){
-        const displayContainer=new google.ima.AdDisplayContainer(adContainer,video);
-        adsLoader=new google.ima.AdsLoader(displayContainer);
+        adDisplayContainer=new google.ima.AdDisplayContainer(adContainer,video);
+        adsLoader=new google.ima.AdsLoader(adDisplayContainer);
         adsLoader.addEventListener(google.ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED,onAdsManagerLoaded,false);
         adsLoader.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,onAdError,false);
       }
-      if(!adsInitialized){adsLoader.getSettings().setAutoPlayAdBreaks(true);adsLoader.getSettings().setDisableCustomPlaybackForIOS10Plus(true);adsLoader.getSettings().setVpaidMode(google.ima.ImaSdkSettings.VpaidMode.DISABLED);adsLoader.getSettings().setLocale("en");}
+      if(!adsInitialized){adDisplayContainer.initialize();adsInitialized=true;}
       const request=new google.ima.AdsRequest();
       request.adTagUrl=VAST_TAG;
       request.linearAdSlotWidth=Math.max(320,video.clientWidth||640);
