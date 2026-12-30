@@ -150,12 +150,12 @@ function setupPrerollAds(video, videoUrl) {
   const errorEl=document.getElementById("playerError");
   const VAST_TAG="https://go.easrv.cl/vast.go?spaceid=8245073";
   const RESUME_AD_COOLDOWN=5*60*1000;
-  let adsLoader=null, adsManager=null, adDisplayContainer=null, adsInitialized=false;
-  let firstPlay=true, adPlaying=false, contentReady=false, lastAdAt=0;
-  let pendingPlay=false;
+  let adsLoader=null, adsManager=null, adDisplayContainer=null, displayInitialized=false;
+  let firstPlay=true, adPlaying=false, contentReady=false, lastAdAt=0, adTimeout=null;
 
   const playContent=()=>{
     adPlaying=false;
+    if(adTimeout){clearTimeout(adTimeout);adTimeout=null;}
     adContainer.style.display="none";
     video.style.display="block";
     if(!contentReady){
@@ -164,22 +164,34 @@ function setupPrerollAds(video, videoUrl) {
       video.load();
       contentReady=true;
     }
-    video.play().catch(()=>{});
+    video.play().catch(e=>console.warn("Content playback was blocked:",e));
   };
   const cleanupAds=()=>{
+    if(adTimeout){clearTimeout(adTimeout);adTimeout=null;}
     if(adsManager){try{adsManager.destroy();}catch(_){} adsManager=null;}
     adContainer.style.display="none";
   };
+  const errorDetails=(event)=>{
+    const err=event?.getError?.() || event;
+    let code="", message="";
+    try{code=err?.getErrorCode?.() ?? "";}catch(_){}
+    try{message=err?.getMessage?.() ?? err?.message ?? "";}catch(_){}
+    return [code?("Code "+code):"",message].filter(Boolean).join(": ") || "Unknown IMA error";
+  };
+  const fallback=(reason)=>{
+    console.warn("VAST ad unavailable:",reason);
+    errorEl.textContent="Ad load nahi hua ("+reason+"); video ad ke bina chalayi ja rahi hai.";
+    cleanupAds();
+    playContent();
+  };
   const startAd=()=>{
     if(adPlaying)return;
-    pendingPlay=true;
     adPlaying=true;
     video.pause();
     adContainer.style.display="block";
     video.style.display="block";
     if(!window.google?.ima){
-      errorEl.textContent="Ad player load nahi hua; video ad ke bina chalayi ja rahi hai.";
-      playContent();
+      fallback("Google IMA SDK load nahi hua");
       return;
     }
     try{
@@ -189,38 +201,49 @@ function setupPrerollAds(video, videoUrl) {
         adsLoader.addEventListener(google.ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED,onAdsManagerLoaded,false);
         adsLoader.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,onAdError,false);
       }
-      if(!adsInitialized){adDisplayContainer.initialize();adsInitialized=true;}
+      if(!displayInitialized){
+        adDisplayContainer.initialize();
+        displayInitialized=true;
+      }
       const request=new google.ima.AdsRequest();
       request.adTagUrl=VAST_TAG;
-      request.linearAdSlotWidth=Math.max(320,video.clientWidth||640);
-      request.linearAdSlotHeight=Math.max(180,video.clientHeight||360);
+      request.linearAdSlotWidth=Math.max(320,adContainer.clientWidth||video.clientWidth||640);
+      request.linearAdSlotHeight=Math.max(180,adContainer.clientHeight||video.clientHeight||360);
       request.nonLinearAdSlotWidth=request.linearAdSlotWidth;
-      request.nonLinearAdSlotHeight=Math.round(request.linearAdSlotHeight/3);
+      request.nonLinearAdSlotHeight=Math.max(60,Math.round(request.linearAdSlotHeight/3));
+      if(typeof request.setAdWillAutoPlay==="function")request.setAdWillAutoPlay(true);
+      if(typeof request.setAdWillPlayMuted==="function")request.setAdWillPlayMuted(!!video.muted);
+      errorEl.textContent="Ad load ho raha hai…";
+      adTimeout=setTimeout(()=>fallback("15 seconds mein VAST response nahi mila"),15000);
       adsLoader.requestAds(request);
     }catch(e){
-      console.warn("VAST ad request failed:",e);
-      errorEl.textContent="Ad load nahi hua; video ad ke bina chalayi ja rahi hai.";
-      playContent();
+      fallback(e?.message||String(e));
     }
   };
   function onAdsManagerLoaded(event){
+    if(adTimeout){clearTimeout(adTimeout);adTimeout=null;}
     try{
       adsManager=event.getAdsManager(video);
       adsManager.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,onAdError);
       adsManager.addEventListener(google.ima.AdEvent.Type.CONTENT_PAUSE_REQUESTED,()=>{video.pause();});
-      adsManager.addEventListener(google.ima.AdEvent.Type.CONTENT_RESUME_REQUESTED,()=>{lastAdAt=Date.now();cleanupAds();playContent();});
+      adsManager.addEventListener(google.ima.AdEvent.Type.CONTENT_RESUME_REQUESTED,()=>{
+        lastAdAt=Date.now();
+        cleanupAds();
+        playContent();
+      });
       adsManager.addEventListener(google.ima.AdEvent.Type.ALL_ADS_COMPLETED,()=>{lastAdAt=Date.now();});
-      adsManager.init(Math.max(320,video.clientWidth||640),Math.max(180,video.clientHeight||360),google.ima.ViewMode.NORMAL);
+      adsManager.init(
+        Math.max(320,adContainer.clientWidth||video.clientWidth||640),
+        Math.max(180,adContainer.clientHeight||video.clientHeight||360),
+        google.ima.ViewMode.NORMAL
+      );
       adsManager.start();
-      adsInitialized=true;
-    }catch(e){onAdError({getError:()=>e});}
+    }catch(e){
+      fallback(e?.message||String(e));
+    }
   }
   function onAdError(event){
-    const err=event?.getError?.();
-    console.warn("VAST ad error:",err||event);
-    errorEl.textContent="Abhi ad available nahi hai; video ad ke bina chalayi ja rahi hai.";
-    cleanupAds();
-    playContent();
+    fallback(errorDetails(event));
   }
   video.requestContentPlay=()=>{
     if(adPlaying)return;
@@ -232,10 +255,8 @@ function setupPrerollAds(video, videoUrl) {
       playContent();
     }
   };
-  video.addEventListener("pause",()=>{
-    if(!adPlaying && !video.ended && video.currentTime>0) pendingPlay=false;
-  });
 }
+
 function setupCustomControls(video) {
   const shell=document.getElementById("playerShell");
   const play=document.getElementById("playPause");
