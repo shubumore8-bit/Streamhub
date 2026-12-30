@@ -148,10 +148,8 @@ function renderVideo(v,m) {
 function setupRewardGate(video, videoUrl) {
   const gate=document.getElementById("rewardGate");
   const button=document.getElementById("watchRewardAd");
-  const status=document.getElementById("rewardStatus");
   if(!gate||!button||!video)return;
   let unlocked=false;
-  let zoneInitialized=false;
 
   const unlockWithReward=(event)=>{
     if(unlocked)return;
@@ -166,47 +164,25 @@ function setupRewardGate(video, videoUrl) {
     video.load();
     video.play().catch(()=>{});
   };
-
-  // The official rewarded flow emits this event only after the ad server
-  // confirms the completed view. Never unlock on button click or ad close.
   window.addEventListener("goctrl:reward",unlockWithReward);
 
-  // Register the zone against the real button as soon as it exists.
-  // The controller loader is included once in video.html; eaCtrl.add()
-  // queues the plugin call until the controller is ready.
-  if(!zoneInitialized){
-    zoneInitialized=true;
-    const registerZone=()=>{
-      const ctrl=window.eaCtrl;
-      if(!ctrl||typeof ctrl.add!=="function"){
-        status.textContent="Ad controller not available. Refresh and try again.";
-        return;
-      }
-      try{
-        ctrl.add({
-          plugin:"rewarded",
-          fn:"init",
-          fn_params:{sid:8244287,button:"#watchRewardAd",uid:""}
-        });
-        status.textContent="Tap the button to request a rewarded ad.";
-      }catch(e){
-        console.error("Rewarded ad registration error:",e);
-        status.textContent="Ad setup failed. Please refresh and try again.";
-      }
-    };
-    // Retry briefly while the external controller finishes loading.
-    let attempts=0;
-    const waitForController=()=>{
-      if(window.eaCtrl&&typeof window.eaCtrl.add==="function"){
-        registerZone();
-      }else if(++attempts<40){
-        setTimeout(waitForController,250);
-      }else{
-        status.textContent="Ad controller did not load. Please refresh and try again.";
-      }
-    };
-    waitForController();
-  }
+  // Match the exact EroAds-generated button selector and wrapper.
+  button.id="watch_ad_8244287";
+  (function(){
+    var eaCtrl=window.eaCtrl||{add:function(a){
+      var n=0,r=function(){
+        var c=window.eaCtrl;
+        if(c&&c.add){c.add(a);}
+        else if(++n<400){setTimeout(r,50);}
+      };
+      r();
+    }};
+    eaCtrl.add({
+      plugin:"rewarded",
+      fn:"init",
+      fn_params:{sid:8244287,button:"#watch_ad_8244287",uid:""}
+    });
+  })();
 }
 function setupCustomControls(video) {
   const shell=document.getElementById("playerShell");
