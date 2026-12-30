@@ -98,7 +98,7 @@ function renderVideo(v,m) {
     <div style="display:flex;justify-content:space-between;margin-bottom:15px"><a href="index.html" style="color:#f33;font-size:24px;font-weight:bold;text-decoration:none">DesiVexa</a><a href="index.html" style="color:white;text-decoration:none">Home</a></div>
     <div style="position:relative;background:#000;border-radius:10px;overflow:hidden">
       <div id="playerShell" class="dv-player">
-        <div id="rewardGate" style="position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#080808eF;text-align:center;padding:18px;box-sizing:border-box"><strong style="font-size:18px">Video locked</strong><span style="color:#ddd;font-size:13px">Watch a short ad to unlock this video.</span><button id="watchRewardAd" type="button" style="background:#e51d36;border:0;color:white;border-radius:8px;padding:12px 18px;font-weight:bold">▶ Watch a short ad to unlock</button><small id="rewardStatus" style="color:#bbb"></small></div><video id="mainVideo" playsinline preload="none" webkit-playsinline poster="${esc(thumb)}" style="width:100%;max-height:75vh;min-height:200px;background:#000;display:block;object-fit:contain">Your browser does not support video playback.</video>
+        <div id="adContainer" style="position:absolute;inset:0;z-index:5;display:none;background:#000"></div><video id="mainVideo" playsinline preload="none" webkit-playsinline poster="${esc(thumb)}" style="width:100%;max-height:75vh;min-height:200px;background:#000;display:block;object-fit:contain">Your browser does not support video playback.</video>
         <button id="bigPlay" class="dv-big-play" aria-label="Play video">▶</button>
         <div id="playerControls" class="dv-controls">
           <input id="seekBar" class="dv-seek" type="range" min="0" max="1000" value="0" aria-label="Seek video">
@@ -142,47 +142,99 @@ function renderVideo(v,m) {
   player.addEventListener("error",()=>{document.getElementById("playerError").textContent="Video play nahi ho paayi. URL, Storage access aur network check karein.";});
   player.addEventListener("waiting",()=>{document.getElementById("playerLoading").style.display="block";});
   player.addEventListener("playing",()=>{document.getElementById("playerLoading").style.display="none";});
-  setupCustomControls(player);setupRewardGate(player,m.videoUrl);}
+  setupPrerollAds(player,m.videoUrl);setupCustomControls(player);}
 
 
-function setupRewardGate(video, videoUrl) {
-  const gate=document.getElementById("rewardGate");
-  const button=document.getElementById("watchRewardAd");
-  if(!gate||!button||!video)return;
-  let unlocked=false;
+function setupPrerollAds(video, videoUrl) {
+  const adContainer=document.getElementById("adContainer");
+  const errorEl=document.getElementById("playerError");
+  const VAST_TAG="https://go.easrv.cl/vast.go?spaceid=8244287";
+  const RESUME_AD_COOLDOWN=5*60*1000;
+  let adsLoader=null, adsManager=null, adsInitialized=false;
+  let firstPlay=true, adPlaying=false, contentReady=false, lastAdAt=0;
+  let pendingPlay=false;
 
-  const unlockWithReward=(event)=>{
-    if(unlocked)return;
-    const detail=event?.detail;
-    const token=(typeof detail==="string"?detail:(detail?.token || detail?.rewardToken || detail?.signedToken || ""));
-    if(!token)return;
-    unlocked=true;
-    gate.remove();
+  const playContent=()=>{
+    adPlaying=false;
+    adContainer.style.display="none";
     video.style.display="block";
-    video.src=videoUrl;
-    video.preload="metadata";
-    video.load();
+    if(!contentReady){
+      video.src=videoUrl;
+      video.preload="metadata";
+      video.load();
+      contentReady=true;
+    }
     video.play().catch(()=>{});
   };
-  window.addEventListener("goctrl:reward",unlockWithReward);
-
-  // Match the exact EroAds-generated button selector and wrapper.
-  button.id="watch_ad_8244287";
-  (function(){
-    var eaCtrl=window.eaCtrl||{add:function(a){
-      var n=0,r=function(){
-        var c=window.eaCtrl;
-        if(c&&c.add){c.add(a);}
-        else if(++n<400){setTimeout(r,50);}
-      };
-      r();
-    }};
-    eaCtrl.add({
-      plugin:"rewarded",
-      fn:"init",
-      fn_params:{sid:8244287,button:"#watch_ad_8244287",uid:""}
-    });
-  })();
+  const cleanupAds=()=>{
+    if(adsManager){try{adsManager.destroy();}catch(_){} adsManager=null;}
+    adContainer.style.display="none";
+  };
+  const startAd=()=>{
+    if(adPlaying)return;
+    pendingPlay=true;
+    adPlaying=true;
+    video.pause();
+    adContainer.style.display="block";
+    video.style.display="block";
+    if(!window.google?.ima){
+      errorEl.textContent="Ad player load nahi hua; video ad ke bina chalayi ja rahi hai.";
+      playContent();
+      return;
+    }
+    try{
+      if(!adsLoader){
+        const displayContainer=new google.ima.AdDisplayContainer(adContainer,video);
+        adsLoader=new google.ima.AdsLoader(displayContainer);
+        adsLoader.addEventListener(google.ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED,onAdsManagerLoaded,false);
+        adsLoader.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,onAdError,false);
+      }
+      if(!adsInitialized){adsLoader.getSettings().setAutoPlayAdBreaks(true);adsLoader.getSettings().setDisableCustomPlaybackForIOS10Plus(true);adsLoader.getSettings().setVpaidMode(google.ima.ImaSdkSettings.VpaidMode.DISABLED);adsLoader.getSettings().setLocale("en");}
+      const request=new google.ima.AdsRequest();
+      request.adTagUrl=VAST_TAG;
+      request.linearAdSlotWidth=Math.max(320,video.clientWidth||640);
+      request.linearAdSlotHeight=Math.max(180,video.clientHeight||360);
+      request.nonLinearAdSlotWidth=request.linearAdSlotWidth;
+      request.nonLinearAdSlotHeight=Math.round(request.linearAdSlotHeight/3);
+      adsLoader.requestAds(request);
+    }catch(e){
+      console.warn("VAST ad request failed:",e);
+      errorEl.textContent="Ad load nahi hua; video ad ke bina chalayi ja rahi hai.";
+      playContent();
+    }
+  };
+  function onAdsManagerLoaded(event){
+    try{
+      adsManager=event.getAdsManager(video);
+      adsManager.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,onAdError);
+      adsManager.addEventListener(google.ima.AdEvent.Type.CONTENT_PAUSE_REQUESTED,()=>{video.pause();});
+      adsManager.addEventListener(google.ima.AdEvent.Type.CONTENT_RESUME_REQUESTED,()=>{lastAdAt=Date.now();cleanupAds();playContent();});
+      adsManager.addEventListener(google.ima.AdEvent.Type.ALL_ADS_COMPLETED,()=>{lastAdAt=Date.now();});
+      adsManager.init(Math.max(320,video.clientWidth||640),Math.max(180,video.clientHeight||360),google.ima.ViewMode.NORMAL);
+      adsManager.start();
+      adsInitialized=true;
+    }catch(e){onAdError({getError:()=>e});}
+  }
+  function onAdError(event){
+    const err=event?.getError?.();
+    console.warn("VAST ad error:",err||event);
+    errorEl.textContent="Abhi ad available nahi hai; video ad ke bina chalayi ja rahi hai.";
+    cleanupAds();
+    playContent();
+  }
+  video.requestContentPlay=()=>{
+    if(adPlaying)return;
+    const needsAd=firstPlay || (Date.now()-lastAdAt>=RESUME_AD_COOLDOWN);
+    if(needsAd){
+      firstPlay=false;
+      startAd();
+    }else{
+      playContent();
+    }
+  };
+  video.addEventListener("pause",()=>{
+    if(!adPlaying && !video.ended && video.currentTime>0) pendingPlay=false;
+  });
 }
 function setupCustomControls(video) {
   const shell=document.getElementById("playerShell");
@@ -219,7 +271,7 @@ function setupCustomControls(video) {
     time.textContent=fmt(video.currentTime)+" / "+fmt(duration);
     mute.textContent=(video.muted||video.volume===0)?"🔇":"🔊";
   };
-  const toggle=()=>{if(video.paused)video.play().catch(()=>{});else video.pause();};
+  const toggle=()=>{if(video.paused){if(typeof video.requestContentPlay==="function")video.requestContentPlay();else video.play().catch(()=>{});}else video.pause();};
   play.addEventListener("click",toggle);big.addEventListener("click",toggle);
   back10.addEventListener("click",()=>{if(Number.isFinite(video.duration))video.currentTime=Math.max(0,video.currentTime-10);});
   forward10.addEventListener("click",()=>{if(Number.isFinite(video.duration))video.currentTime=Math.min(video.duration,video.currentTime+10);});
