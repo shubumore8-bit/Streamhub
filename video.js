@@ -151,44 +151,60 @@ function setupRewardGate(video, videoUrl) {
   const status=document.getElementById("rewardStatus");
   if(!gate||!button||!video)return;
   let unlocked=false;
-  button.addEventListener("click",()=>{
+  let initialized=false;
+
+  const unlockWithReward=(event)=>{
     if(unlocked)return;
-    const ctrl=window.goCtrl;
-    if(!ctrl?.rewarded?.show){
-      status.textContent="Rewarded ad is still loading. Please try again.";
+    const detail=event?.detail;
+    const token=(typeof detail==="string"?detail:(detail?.token || detail?.rewardToken || detail?.signedToken || ""));
+    if(!token)return;
+    unlocked=true;
+    gate.remove();
+    video.style.display="block";
+    video.src=videoUrl;
+    video.preload="metadata";
+    video.load();
+    video.play().catch(()=>{});
+  };
+
+  // The supplied zone snippet uses eaCtrl.add(). Listen for the
+  // controller's documented reward event before granting access.
+  window.addEventListener("goctrl:reward",unlockWithReward);
+  window.addEventListener("eactrl:reward",unlockWithReward);
+
+  button.addEventListener("click",()=>{
+    if(unlocked||initialized)return;
+    const ctrl=window.eaCtrl;
+    if(!ctrl||typeof ctrl.add!=="function"){
+      status.textContent="Ad controller not available. Refresh and try again.";
       return;
     }
+    initialized=true;
     button.disabled=true;
-    status.textContent="Loading ad…";
+    status.textContent="Starting rewarded ad…";
     try {
-      ctrl.rewarded.show({
-        sid:8244287,
-        uid:visitorId,
-        onReward:function(result){
-          if(unlocked)return;
-          const token=(typeof result==="string"?result:(result?.token || result?.rewardToken || result?.signedToken || ""));
-          if(!token){
-            status.textContent="Ad reward confirmation was not received. Video remains locked.";
-            button.disabled=false;
-            return;
-          }
-          unlocked=true;
-          gate.remove();
-          video.style.display="block";
-          video.src=videoUrl;
-          video.load();
-          video.play().catch(()=>{});
-        }
+      ctrl.add({
+        plugin:"rewarded",
+        fn:"init",
+        fn_params:{sid:8244287,button:"#watchRewardAd",uid:visitorId}
       });
-      status.textContent="Please complete the ad to unlock the video.";
+      status.textContent="Ad request sent. Complete the ad to unlock the video.";
+      // Allow retry if the controller does not start an ad.
+      setTimeout(()=>{
+        if(!unlocked){
+          initialized=false;
+          button.disabled=false;
+          status.textContent="If no ad opened, check your connection and try again.";
+        }
+      },15000);
     } catch(e) {
-      console.error("Rewarded ad error:",e);
-      status.textContent="Ad could not be started. Please try again.";
+      console.error("Rewarded ad setup error:",e);
+      initialized=false;
       button.disabled=false;
+      status.textContent="Ad could not be started. Please try again.";
     }
   });
 }
-
 function setupCustomControls(video) {
   const shell=document.getElementById("playerShell");
   const play=document.getElementById("playPause");
