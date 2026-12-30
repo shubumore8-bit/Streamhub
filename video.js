@@ -66,6 +66,8 @@ function renderVideo(v,m) {
     #page button:disabled{opacity:.55;cursor:wait}
     #page button:focus-visible,#page a:focus-visible{outline:2px solid #f21d35;outline-offset:3px}
     #page #mainVideo{touch-action:pan-y pinch-zoom}
+    #page #adContainer{touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+    #page #adContainer iframe{touch-action:pan-y pinch-zoom}
     #page .dv-player{touch-action:pan-y pinch-zoom}
     #page .dv-player video{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}
 
