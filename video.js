@@ -126,6 +126,7 @@ function renderVideo(v,m) {
         </div>
       </div>
     </div>
+    <div id="dvVideoBanner" class="dv-video-banner" style="width:100%;max-width:100%;margin:14px auto;text-align:center;overflow:hidden"></div>
     <p id="playerLoading" style="display:none;color:#aaa">Video loading…</p><p id="playerError" style="color:#f88;font-size:12px"></p>${!m.videoUrl?'<p style="color:#f88">Video URL nahi mili. Supabase media function/storage path check karein.</p>':""}
     <h1 style="font-size:21px">${esc(v.title || "Untitled video")}</h1>
     <p style="color:#aaa">👁 <span id="viewsCount">${views(v.views)}</span> views ${v.category?" · "+esc(cats(v.category).join(" · ")):""}</p>
@@ -136,7 +137,17 @@ function renderVideo(v,m) {
     <section style="margin-top:28px"><h2>Related Videos</h2><div id="randomVideos" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">Loading related videos...</div></section>
     <section id="commentsSection" style="margin-top:35px;scroll-margin-top:70px"><h2>Comments</h2><form id="commentForm"><textarea id="commentInput" required maxlength="2000" placeholder="Apna comment likhein..." style="box-sizing:border-box;width:100%;min-height:90px;background:#171717;color:white;padding:12px"></textarea><button type="submit">Post Comment</button></form><div id="commentsList">Loading comments...</div></section>
     <footer style="text-align:center;color:#777;margin:30px">© ${new Date().getFullYear()} DesiVexa</footer>
-  </div>`;document.getElementById("likeButton").onclick=()=>toggleLike(v.id);
+  </div>`;
+  // Load Kadam banner directly below the video player.
+  window.k_init = window.k_init || [];
+  window.k_init.push({id:"gdaBhF458814",type:"bn",domain:"hdbkome.com",refresh:false,next:0});
+  const bannerLoader=document.createElement("script");
+  bannerLoader.async=true;
+  bannerLoader.charset="utf-8";
+  bannerLoader.setAttribute("data-cfasync","false");
+  bannerLoader.src="https://hdbkome.com/seesk3he.js";
+  document.head.appendChild(bannerLoader);
+  document.getElementById("likeButton").onclick=()=>toggleLike(v.id);
   document.getElementById("commentButton").onclick=()=>document.getElementById("commentsSection").scrollIntoView({behavior:"smooth"});
   document.getElementById("shareButton").onclick=shareVideo;
   document.getElementById("commentForm").onsubmit=e=>submitComment(e,v.id);
