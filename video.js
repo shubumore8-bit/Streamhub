@@ -148,7 +148,7 @@ function renderVideo(v,m) {
 function setupPrerollAds(video, videoUrl) {
   const adContainer=document.getElementById("adContainer");
   const errorEl=document.getElementById("playerError");
-  const VAST_TAG="https://go.easrv.cl/vast.go?spaceid=8244287";
+  const VAST_TAG="https://go.easrv.cl/vast.go?spaceid=8245073";
   const RESUME_AD_COOLDOWN=5*60*1000;
   let adsLoader=null, adsManager=null, adDisplayContainer=null, adsInitialized=false;
   let firstPlay=true, adPlaying=false, contentReady=false, lastAdAt=0;
