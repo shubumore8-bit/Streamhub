@@ -166,7 +166,7 @@ function setupRewardGate(video, videoUrl) {
         uid:visitorId,
         onReward:function(result){
           if(unlocked)return;
-          const token=result?.token || result?.rewardToken || "";
+          const token=(typeof result==="string"?result:(result?.token || result?.rewardToken || result?.signedToken || ""));
           if(!token){
             status.textContent="Ad reward confirmation was not received. Video remains locked.";
             button.disabled=false;
