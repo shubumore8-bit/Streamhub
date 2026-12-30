@@ -593,20 +593,17 @@ async function shareAdminVideo(video) {
   }
 
   const shareURL = new URL("video.html?id=" + encodeURIComponent(video.id), window.location.href).href;
-  const shareData = { title: video.title || 'DesiVexa video', text: video.title || 'Watch this video on DesiVexa', url: shareURL };
+  // Copy only the direct URL. Do not open Android's share sheet with the video title/text.
   try {
-    if (navigator.share) {
-      await navigator.share(shareData);
-    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(shareURL);
-      alert("Video link copy ho gaya. Ab WhatsApp ya kahin bhi share kar sakte ho.");
+      alert("Sirf video ka link copy ho gaya. Ab WhatsApp ya kahin bhi paste karke share karo.");
     } else {
-      window.prompt("Video link copy karein:", shareURL);
+      window.prompt("Sirf video link copy karein:", shareURL);
     }
   } catch (error) {
-    if (error && error.name === "AbortError") return;
-    console.error("Admin video share failed:", error);
-    window.prompt("Video link copy karein:", shareURL);
+    console.error("Admin video link copy failed:", error);
+    window.prompt("Sirf video link copy karein:", shareURL);
   }
 }
 // VIDEO PREVIEW
