@@ -153,6 +153,11 @@ function setupPrerollAds(video, videoUrl) {
   let adsLoader=null, adsManager=null, adDisplayContainer=null, displayInitialized=false;
   let firstPlay=true, adPlaying=false, contentReady=false, lastAdAt=0, adTimeout=null;
 
+  const diagnostic=(stage,details="")=>{
+    const line="[DesiVexa Ads] "+stage+(details?" | "+details:"");
+    console.info(line);
+    errorEl.textContent=line;
+  };
   const playContent=()=>{
     adPlaying=false;
     if(adTimeout){clearTimeout(adTimeout);adTimeout=null;}
@@ -164,7 +169,7 @@ function setupPrerollAds(video, videoUrl) {
       video.load();
       contentReady=true;
     }
-    video.play().catch(e=>console.warn("Content playback was blocked:",e));
+    video.play().catch(e=>{console.warn("[DesiVexa Ads] Content playback blocked:",e);diagnostic("Content playback blocked",e?.message||String(e));});
   };
   const cleanupAds=()=>{
     if(adTimeout){clearTimeout(adTimeout);adTimeout=null;}
@@ -176,11 +181,11 @@ function setupPrerollAds(video, videoUrl) {
     let code="", message="";
     try{code=err?.getErrorCode?.() ?? "";}catch(_){}
     try{message=err?.getMessage?.() ?? err?.message ?? "";}catch(_){}
-    return [code?("Code "+code):"",message].filter(Boolean).join(": ") || "Unknown IMA error";
+    return [code?("IMA code "+code):"",message].filter(Boolean).join(": ") || "Unknown IMA error";
   };
   const fallback=(reason)=>{
-    console.warn("VAST ad unavailable:",reason);
-    errorEl.textContent="Ad load nahi hua ("+reason+"); video ad ke bina chalayi ja rahi hai.";
+    console.warn("[DesiVexa Ads] VAST ad unavailable:",reason);
+    diagnostic("AD FAILED; content fallback",reason+" | Zone 8245073");
     cleanupAds();
     playContent();
   };
@@ -191,7 +196,7 @@ function setupPrerollAds(video, videoUrl) {
     adContainer.style.display="block";
     video.style.display="block";
     if(!window.google?.ima){
-      fallback("Google IMA SDK load nahi hua");
+      fallback("Google IMA SDK missing; check ima3.js load");
       return;
     }
     try{
@@ -200,38 +205,50 @@ function setupPrerollAds(video, videoUrl) {
         adsLoader=new google.ima.AdsLoader(adDisplayContainer);
         adsLoader.addEventListener(google.ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED,onAdsManagerLoaded,false);
         adsLoader.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,onAdError,false);
+        if(google.ima.AdEvent){
+          adsLoader.addEventListener(google.ima.AdEvent.Type.LOG,event=>{
+            const data=event.getAdData?.()||{};
+            console.info("[DesiVexa Ads] IMA LOG",data);
+          },false);
+        }
       }
       if(!displayInitialized){
         adDisplayContainer.initialize();
         displayInitialized=true;
       }
+      const width=Math.max(320,adContainer.clientWidth||video.clientWidth||640);
+      const height=Math.max(180,adContainer.clientHeight||video.clientHeight||360);
       const request=new google.ima.AdsRequest();
       request.adTagUrl=VAST_TAG;
-      request.linearAdSlotWidth=Math.max(320,adContainer.clientWidth||video.clientWidth||640);
-      request.linearAdSlotHeight=Math.max(180,adContainer.clientHeight||video.clientHeight||360);
-      request.nonLinearAdSlotWidth=request.linearAdSlotWidth;
-      request.nonLinearAdSlotHeight=Math.max(60,Math.round(request.linearAdSlotHeight/3));
+      request.linearAdSlotWidth=width;
+      request.linearAdSlotHeight=height;
+      request.nonLinearAdSlotWidth=width;
+      request.nonLinearAdSlotHeight=Math.max(60,Math.round(height/3));
       if(typeof request.setAdWillAutoPlay==="function")request.setAdWillAutoPlay(true);
       if(typeof request.setAdWillPlayMuted==="function")request.setAdWillPlayMuted(!!video.muted);
-      errorEl.textContent="Ad load ho raha hai…";
-      adTimeout=setTimeout(()=>fallback("15 seconds mein VAST response nahi mila"),15000);
+      diagnostic("VAST REQUEST SENT","Zone 8245073 | Slot "+width+"x"+height+" | autoplay=true | muted="+!!video.muted);
+      adTimeout=setTimeout(()=>fallback("15s timeout; no AdsManager response"),20000);
       adsLoader.requestAds(request);
     }catch(e){
-      fallback(e?.message||String(e));
+      fallback("Request setup exception: "+(e?.message||String(e)));
     }
   };
   function onAdsManagerLoaded(event){
     if(adTimeout){clearTimeout(adTimeout);adTimeout=null;}
     try{
       adsManager=event.getAdsManager(video);
+      diagnostic("ADS MANAGER LOADED","VAST wrapper chain returned an ad manager");
       adsManager.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR,onAdError);
-      adsManager.addEventListener(google.ima.AdEvent.Type.CONTENT_PAUSE_REQUESTED,()=>{video.pause();});
+      adsManager.addEventListener(google.ima.AdEvent.Type.CONTENT_PAUSE_REQUESTED,()=>{video.pause();diagnostic("AD PLAYING","Content paused for pre-roll");});
       adsManager.addEventListener(google.ima.AdEvent.Type.CONTENT_RESUME_REQUESTED,()=>{
         lastAdAt=Date.now();
+        diagnostic("AD COMPLETED","Resuming video content");
         cleanupAds();
         playContent();
       });
-      adsManager.addEventListener(google.ima.AdEvent.Type.ALL_ADS_COMPLETED,()=>{lastAdAt=Date.now();});
+      adsManager.addEventListener(google.ima.AdEvent.Type.ALL_ADS_COMPLETED,()=>{lastAdAt=Date.now();diagnostic("ALL ADS COMPLETED");});
+      adsManager.addEventListener(google.ima.AdEvent.Type.STARTED,()=>diagnostic("AD STARTED","Video ad playback began"));
+      adsManager.addEventListener(google.ima.AdEvent.Type.LOG,event=>console.info("[DesiVexa Ads] IMA manager LOG",event.getAdData?.()||{}));
       adsManager.init(
         Math.max(320,adContainer.clientWidth||video.clientWidth||640),
         Math.max(180,adContainer.clientHeight||video.clientHeight||360),
@@ -239,7 +256,7 @@ function setupPrerollAds(video, videoUrl) {
       );
       adsManager.start();
     }catch(e){
-      fallback(e?.message||String(e));
+      fallback("AdsManager start exception: "+(e?.message||String(e)));
     }
   }
   function onAdError(event){
@@ -256,7 +273,6 @@ function setupPrerollAds(video, videoUrl) {
     }
   };
 }
-
 function setupCustomControls(video) {
   const shell=document.getElementById("playerShell");
   const play=document.getElementById("playPause");
