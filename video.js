@@ -151,7 +151,7 @@ function setupRewardGate(video, videoUrl) {
   const status=document.getElementById("rewardStatus");
   if(!gate||!button||!video)return;
   let unlocked=false;
-  let initialized=false;
+  let zoneInitialized=false;
 
   const unlockWithReward=(event)=>{
     if(unlocked)return;
@@ -167,43 +167,46 @@ function setupRewardGate(video, videoUrl) {
     video.play().catch(()=>{});
   };
 
-  // The supplied zone snippet uses eaCtrl.add(). Listen for the
-  // controller's documented reward event before granting access.
+  // The official rewarded flow emits this event only after the ad server
+  // confirms the completed view. Never unlock on button click or ad close.
   window.addEventListener("goctrl:reward",unlockWithReward);
-  window.addEventListener("eactrl:reward",unlockWithReward);
 
-  button.addEventListener("click",()=>{
-    if(unlocked||initialized)return;
-    const ctrl=window.eaCtrl;
-    if(!ctrl||typeof ctrl.add!=="function"){
-      status.textContent="Ad controller not available. Refresh and try again.";
-      return;
-    }
-    initialized=true;
-    button.disabled=true;
-    status.textContent="Starting rewarded ad…";
-    try {
-      ctrl.add({
-        plugin:"rewarded",
-        fn:"init",
-        fn_params:{sid:8244287,button:"#watchRewardAd",uid:visitorId}
-      });
-      status.textContent="Ad request sent. Complete the ad to unlock the video.";
-      // Allow retry if the controller does not start an ad.
-      setTimeout(()=>{
-        if(!unlocked){
-          initialized=false;
-          button.disabled=false;
-          status.textContent="If no ad opened, check your connection and try again.";
-        }
-      },15000);
-    } catch(e) {
-      console.error("Rewarded ad setup error:",e);
-      initialized=false;
-      button.disabled=false;
-      status.textContent="Ad could not be started. Please try again.";
-    }
-  });
+  // Register the zone against the real button as soon as it exists.
+  // The controller loader is included once in video.html; eaCtrl.add()
+  // queues the plugin call until the controller is ready.
+  if(!zoneInitialized){
+    zoneInitialized=true;
+    const registerZone=()=>{
+      const ctrl=window.eaCtrl;
+      if(!ctrl||typeof ctrl.add!=="function"){
+        status.textContent="Ad controller not available. Refresh and try again.";
+        return;
+      }
+      try{
+        ctrl.add({
+          plugin:"rewarded",
+          fn:"init",
+          fn_params:{sid:8244287,button:"#watchRewardAd",uid:""}
+        });
+        status.textContent="Tap the button to request a rewarded ad.";
+      }catch(e){
+        console.error("Rewarded ad registration error:",e);
+        status.textContent="Ad setup failed. Please refresh and try again.";
+      }
+    };
+    // Retry briefly while the external controller finishes loading.
+    let attempts=0;
+    const waitForController=()=>{
+      if(window.eaCtrl&&typeof window.eaCtrl.add==="function"){
+        registerZone();
+      }else if(++attempts<40){
+        setTimeout(waitForController,250);
+      }else{
+        status.textContent="Ad controller did not load. Please refresh and try again.";
+      }
+    };
+    waitForController();
+  }
 }
 function setupCustomControls(video) {
   const shell=document.getElementById("playerShell");
