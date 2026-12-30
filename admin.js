@@ -509,6 +509,7 @@ function renderVideos() {
 
           <div class="actions">
             <button type="button" data-action="preview" data-id="${id}">Preview</button>
+            <button type="button" class="secondary" data-action="share" data-id="${id}">Share</button>
             <button type="button" class="secondary" data-action="edit" data-id="${id}">Edit</button>
             <button type="button" class="approve" data-action="approve" data-id="${id}">Approve</button>
             <button type="button" class="danger" data-action="reject" data-id="${id}">Reject</button>
@@ -541,6 +542,9 @@ $("videoList")?.addEventListener("click", async (event) => {
   switch (button.dataset.action) {
     case "preview":
       await openPreview(video);
+      break;
+    case "share":
+      await shareAdminVideo(video);
       break;
     case "edit":
       openEdit(video);
@@ -580,6 +584,31 @@ $("filterSelect")?.addEventListener("change", () => {
 
 $("refreshBtn")?.addEventListener("click", () => loadVideos());
 
+// SHARE VIDEO FROM ADMIN
+async function shareAdminVideo(video) {
+  if (!isAdmin(currentUser)) return;
+  if (video.published !== true) {
+    alert("Ye video abhi publish nahi hai. Pehle Publish/Approve karo, phir share karo.");
+    return;
+  }
+
+  const shareURL = new URL("video.html?id=" + encodeURIComponent(video.id), window.location.href).href;
+  const shareData = { title: video.title || 'DesiVexa video', text: video.title || 'Watch this video on DesiVexa', url: shareURL };
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(shareURL);
+      alert("Video link copy ho gaya. Ab WhatsApp ya kahin bhi share kar sakte ho.");
+    } else {
+      window.prompt("Video link copy karein:", shareURL);
+    }
+  } catch (error) {
+    if (error && error.name === "AbortError") return;
+    console.error("Admin video share failed:", error);
+    window.prompt("Video link copy karein:", shareURL);
+  }
+}
 // VIDEO PREVIEW
 async function openPreview(video) {
   const player = $("previewVideo");
