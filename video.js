@@ -161,7 +161,7 @@ function renderVideo(v,m) {
 function setupPrerollAds(video, videoUrl) {
   const adContainer=document.getElementById("adContainer");
   const errorEl=document.getElementById("playerError");
-  const VAST_TAG="https://hdacode.com/get_data?blockID=458811&format=vast";
+  const VAST_TAG="https://hdacode.com/get_data?blockID=458839&format=vast";
   const RESUME_AD_COOLDOWN=5*60*1000;
   let adsLoader=null, adsManager=null, adDisplayContainer=null, displayInitialized=false;
   let firstPlay=true, adPlaying=false, contentReady=false, lastAdAt=0, adTimeout=null;
@@ -198,7 +198,7 @@ function setupPrerollAds(video, videoUrl) {
   };
   const fallback=(reason)=>{
     console.warn("[DesiVexa Ads] VAST ad unavailable:",reason);
-    diagnostic("AD FAILED; content fallback",reason+" | Zone 8245073");
+    diagnostic("AD FAILED; content fallback",reason+" | Zone 458839");
     cleanupAds();
     playContent();
   };
@@ -239,7 +239,7 @@ function setupPrerollAds(video, videoUrl) {
       request.nonLinearAdSlotHeight=Math.max(60,Math.round(height/3));
       if(typeof request.setAdWillAutoPlay==="function")request.setAdWillAutoPlay(true);
       if(typeof request.setAdWillPlayMuted==="function")request.setAdWillPlayMuted(!!video.muted);
-      diagnostic("VAST REQUEST SENT","Zone 8245073 | Slot "+width+"x"+height+" | autoplay=true | muted="+!!video.muted);
+      diagnostic("VAST REQUEST SENT","Zone 458839 | Slot "+width+"x"+height+" | autoplay=true | muted="+!!video.muted);
       adTimeout=setTimeout(()=>fallback("15s timeout; no AdsManager response"),20000);
       adsLoader.requestAds(request);
     }catch(e){
