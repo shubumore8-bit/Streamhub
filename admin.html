@@ -124,6 +124,18 @@
     .category-choices label.category-hidden{display:none!important}
     @media(max-width:520px){.category-choices{gap:7px}.category-choices label{font-size:11px;padding:9px 10px}}
 
+
+    .category-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .category-group{min-width:0;border:1px solid #383838;border-radius:11px;background:#0b0b0b;overflow:hidden}
+    .category-group>summary{list-style:none;cursor:pointer;padding:12px 13px;font-weight:700;color:#fff;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+    .category-group>summary::-webkit-details-marker{display:none}
+    .category-group>summary:after{content:"＋";color:#ed1736}
+    .category-group[open]>summary:after{content:"−"}
+    .category-group>summary span{color:#999;font-weight:400;font-size:11px}
+    .category-group-options{display:flex;flex-wrap:wrap;gap:7px;padding:0 10px 11px}
+    .category-group-options label.category-hidden{display:none!important}
+    @media(max-width:600px){.category-groups{grid-template-columns:1fr}.category-group>summary{padding:13px}}
+
     .message {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
@@ -318,114 +330,7 @@
               <button id="uploadCategoryAdd" type="button" class="category-add-btn">Add / Select</button>
             </div>
             <small class="category-help">Type a name, then tap <b>Add / Select</b>. You can add multiple tags one by one.</small>
-            <div id="uploadCategoryChoices" class="category-choices">
-<label><input type="checkbox" value="Adult"> Adult</label>
-<label><input type="checkbox" value="Desi Adult"> Desi Adult</label>
-<label><input type="checkbox" value="Indian"> Indian</label>
-<label><input type="checkbox" value="Amateur"> Amateur</label>
-<label><input type="checkbox" value="Professional"> Professional</label>
-<label><input type="checkbox" value="Verified Creator"> Verified Creator</label>
-<label><input type="checkbox" value="Couples"> Couples</label>
-<label><input type="checkbox" value="Solo"> Solo</label>
-<label><input type="checkbox" value="MILF"> MILF</label>
-<label><input type="checkbox" value="Mature"> Mature</label>
-<label><input type="checkbox" value="POV"> POV</label>
-<label><input type="checkbox" value="Roleplay"> Roleplay</label>
-<label><input type="checkbox" value="Cosplay"> Cosplay</label>
-<label><input type="checkbox" value="Romantic"> Romantic</label>
-<label><input type="checkbox" value="Sensual"> Sensual</label>
-<label><input type="checkbox" value="Softcore"> Softcore</label>
-<label><input type="checkbox" value="Hardcore"> Hardcore</label>
-<label><input type="checkbox" value="Compilation"> Compilation</label>
-<label><input type="checkbox" value="Web Series"> Web Series</label>
-<label><input type="checkbox" value="Short Clips"> Short Clips</label>
-<label><input type="checkbox" value="Full Length"> Full Length</label>
-<label><input type="checkbox" value="New Releases"> New Releases</label>
-<label><input type="checkbox" value="Trending"> Trending</label>
-<label><input type="checkbox" value="Popular"> Popular</label>
-<label><input type="checkbox" value="Top Rated"> Top Rated</label>
-<label><input type="checkbox" value="Exclusive"> Exclusive</label>
-<label><input type="checkbox" value="Lesbian"> Lesbian</label>
-<label><input type="checkbox" value="Gay"> Gay</label>
-<label><input type="checkbox" value="Bisexual"> Bisexual</label>
-<label><input type="checkbox" value="Transgender"> Transgender</label>
-<label><input type="checkbox" value="Straight"> Straight</label>
-<label><input type="checkbox" value="Interracial"> Interracial</label>
-<label><input type="checkbox" value="Ethnic"> Ethnic</label>
-<label><input type="checkbox" value="Asian"> Asian</label>
-<label><input type="checkbox" value="Japanese"> Japanese</label>
-<label><input type="checkbox" value="Korean"> Korean</label>
-<label><input type="checkbox" value="Chinese"> Chinese</label>
-<label><input type="checkbox" value="Thai"> Thai</label>
-<label><input type="checkbox" value="European"> European</label>
-<label><input type="checkbox" value="American"> American</label>
-<label><input type="checkbox" value="Latin"> Latin</label>
-<label><input type="checkbox" value="Brazilian"> Brazilian</label>
-<label><input type="checkbox" value="Russian"> Russian</label>
-<label><input type="checkbox" value="Arab"> Arab</label>
-<label><input type="checkbox" value="African"> African</label>
-<label><input type="checkbox" value="Pakistani"> Pakistani</label>
-<label><input type="checkbox" value="Bangladeshi"> Bangladeshi</label>
-<label><input type="checkbox" value="Nepali"> Nepali</label>
-<label><input type="checkbox" value="Sri Lankan"> Sri Lankan</label>
-<label><input type="checkbox" value="Hindi"> Hindi</label>
-<label><input type="checkbox" value="English"> English</label>
-<label><input type="checkbox" value="Tamil"> Tamil</label>
-<label><input type="checkbox" value="Telugu"> Telugu</label>
-<label><input type="checkbox" value="Malayalam"> Malayalam</label>
-<label><input type="checkbox" value="Kannada"> Kannada</label>
-<label><input type="checkbox" value="Bengali"> Bengali</label>
-<label><input type="checkbox" value="Marathi"> Marathi</label>
-<label><input type="checkbox" value="Punjabi"> Punjabi</label>
-<label><input type="checkbox" value="Gujarati"> Gujarati</label>
-<label><input type="checkbox" value="Bhojpuri"> Bhojpuri</label>
-<label><input type="checkbox" value="Urdu"> Urdu</label>
-<label><input type="checkbox" value="Spanish"> Spanish</label>
-<label><input type="checkbox" value="French"> French</label>
-<label><input type="checkbox" value="German"> German</label>
-<label><input type="checkbox" value="Blonde"> Blonde</label>
-<label><input type="checkbox" value="Brunette"> Brunette</label>
-<label><input type="checkbox" value="Redhead"> Redhead</label>
-<label><input type="checkbox" value="Dark Hair"> Dark Hair</label>
-<label><input type="checkbox" value="Curvy"> Curvy</label>
-<label><input type="checkbox" value="Athletic"> Athletic</label>
-<label><input type="checkbox" value="Slim"> Slim</label>
-<label><input type="checkbox" value="Plus Size"> Plus Size</label>
-<label><input type="checkbox" value="Tattooed"> Tattooed</label>
-<label><input type="checkbox" value="Pierced"> Pierced</label>
-<label><input type="checkbox" value="Natural"> Natural</label>
-<label><input type="checkbox" value="Glamour"> Glamour</label>
-<label><input type="checkbox" value="Fashion"> Fashion</label>
-<label><input type="checkbox" value="Fitness"> Fitness</label>
-<label><input type="checkbox" value="POV Couple"> POV Couple</label>
-<label><input type="checkbox" value="Couple Scenes"> Couple Scenes</label>
-<label><input type="checkbox" value="Solo Performance"> Solo Performance</label>
-<label><input type="checkbox" value="Partner Scenes"> Partner Scenes</label>
-<label><input type="checkbox" value="Group Scenes"> Group Scenes</label>
-<label><input type="checkbox" value="Threesome"> Threesome</label>
-<label><input type="checkbox" value="Romance Scenes"> Romance Scenes</label>
-<label><input type="checkbox" value="Story Based"> Story Based</label>
-<label><input type="checkbox" value="Studio"> Studio</label>
-<label><input type="checkbox" value="Home"> Home</label>
-<label><input type="checkbox" value="Outdoor"> Outdoor</label>
-<label><input type="checkbox" value="Indoor"> Indoor</label>
-<label><input type="checkbox" value=" amateur Series">  amateur Series</label>
-<label><input type="checkbox" value="Creator Channel"> Creator Channel</label>
-<label><input type="checkbox" value="Behind the Scenes"> Behind the Scenes</label>
-<label><input type="checkbox" value="Interviews"> Interviews</label>
-<label><input type="checkbox" value="Bloopers"> Bloopers</label>
-<label><input type="checkbox" value="HD"> HD</label>
-<label><input type="checkbox" value="Full HD"> Full HD</label>
-<label><input type="checkbox" value="4K"> 4K</label>
-<label><input type="checkbox" value="Vertical Video"> Vertical Video</label>
-<label><input type="checkbox" value="Landscape Video"> Landscape Video</label>
-<label><input type="checkbox" value="Vintage"> Vintage</label>
-<label><input type="checkbox" value="Classic"> Classic</label>
-<label><input type="checkbox" value="Recently Added"> Recently Added</label>
-<label><input type="checkbox" value="Most Viewed"> Most Viewed</label>
-<label><input type="checkbox" value="Editor's Picks"> Editor's Picks</label>
-<label><input type="checkbox" value="Other"> Other</label>
-            </div>
+            <div id="uploadCategoryChoices" class="category-choices category-groups"><details class="category-group" open><summary>Browse & Popular <span>11 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="Adult"> Adult</label><label><input type="checkbox" value="Desi Adult"> Desi Adult</label><label><input type="checkbox" value="Indian"> Indian</label><label><input type="checkbox" value="New Releases"> New Releases</label><label><input type="checkbox" value="Trending"> Trending</label><label><input type="checkbox" value="Popular"> Popular</label><label><input type="checkbox" value="Top Rated"> Top Rated</label><label><input type="checkbox" value="Exclusive"> Exclusive</label><label><input type="checkbox" value="Recently Added"> Recently Added</label><label><input type="checkbox" value="Most Viewed"> Most Viewed</label><label><input type="checkbox" value="Editor's Picks"> Editor's Picks</label></div></details><details class="category-group"><summary>Video Type <span>14 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="Amateur"> Amateur</label><label><input type="checkbox" value="Professional"> Professional</label><label><input type="checkbox" value="Verified Creator"> Verified Creator</label><label><input type="checkbox" value="Couples"> Couples</label><label><input type="checkbox" value="Solo"> Solo</label><label><input type="checkbox" value="POV"> POV</label><label><input type="checkbox" value="Compilation"> Compilation</label><label><input type="checkbox" value="Web Series"> Web Series</label><label><input type="checkbox" value="Short Clips"> Short Clips</label><label><input type="checkbox" value="Full Length"> Full Length</label><label><input type="checkbox" value="Creator Channel"> Creator Channel</label><label><input type="checkbox" value="Behind the Scenes"> Behind the Scenes</label><label><input type="checkbox" value="Interviews"> Interviews</label><label><input type="checkbox" value="Bloopers"> Bloopers</label></div></details><details class="category-group"><summary>Genres <span>13 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="Romantic"> Romantic</label><label><input type="checkbox" value="Sensual"> Sensual</label><label><input type="checkbox" value="Softcore"> Softcore</label><label><input type="checkbox" value="Hardcore"> Hardcore</label><label><input type="checkbox" value="Roleplay"> Roleplay</label><label><input type="checkbox" value="Cosplay"> Cosplay</label><label><input type="checkbox" value="Lesbian"> Lesbian</label><label><input type="checkbox" value="Gay"> Gay</label><label><input type="checkbox" value="Bisexual"> Bisexual</label><label><input type="checkbox" value="Transgender"> Transgender</label><label><input type="checkbox" value="Straight"> Straight</label><label><input type="checkbox" value="Interracial"> Interracial</label><label><input type="checkbox" value="Ethnic"> Ethnic</label></div></details><details class="category-group"><summary>People & Appearance <span>17 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="MILF"> MILF</label><label><input type="checkbox" value="Mature"> Mature</label><label><input type="checkbox" value="Asian"> Asian</label><label><input type="checkbox" value="Blonde"> Blonde</label><label><input type="checkbox" value="Brunette"> Brunette</label><label><input type="checkbox" value="Redhead"> Redhead</label><label><input type="checkbox" value="Dark Hair"> Dark Hair</label><label><input type="checkbox" value="Curvy"> Curvy</label><label><input type="checkbox" value="Athletic"> Athletic</label><label><input type="checkbox" value="Slim"> Slim</label><label><input type="checkbox" value="Plus Size"> Plus Size</label><label><input type="checkbox" value="Tattooed"> Tattooed</label><label><input type="checkbox" value="Pierced"> Pierced</label><label><input type="checkbox" value="Natural"> Natural</label><label><input type="checkbox" value="Glamour"> Glamour</label><label><input type="checkbox" value="Fashion"> Fashion</label><label><input type="checkbox" value="Fitness"> Fitness</label></div></details><details class="category-group"><summary>Regions <span>15 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="Japanese"> Japanese</label><label><input type="checkbox" value="Korean"> Korean</label><label><input type="checkbox" value="Chinese"> Chinese</label><label><input type="checkbox" value="Thai"> Thai</label><label><input type="checkbox" value="European"> European</label><label><input type="checkbox" value="American"> American</label><label><input type="checkbox" value="Latin"> Latin</label><label><input type="checkbox" value="Brazilian"> Brazilian</label><label><input type="checkbox" value="Russian"> Russian</label><label><input type="checkbox" value="Arab"> Arab</label><label><input type="checkbox" value="African"> African</label><label><input type="checkbox" value="Pakistani"> Pakistani</label><label><input type="checkbox" value="Bangladeshi"> Bangladeshi</label><label><input type="checkbox" value="Nepali"> Nepali</label><label><input type="checkbox" value="Sri Lankan"> Sri Lankan</label></div></details><details class="category-group"><summary>Languages <span>15 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="Hindi"> Hindi</label><label><input type="checkbox" value="English"> English</label><label><input type="checkbox" value="Tamil"> Tamil</label><label><input type="checkbox" value="Telugu"> Telugu</label><label><input type="checkbox" value="Malayalam"> Malayalam</label><label><input type="checkbox" value="Kannada"> Kannada</label><label><input type="checkbox" value="Bengali"> Bengali</label><label><input type="checkbox" value="Marathi"> Marathi</label><label><input type="checkbox" value="Punjabi"> Punjabi</label><label><input type="checkbox" value="Gujarati"> Gujarati</label><label><input type="checkbox" value="Bhojpuri"> Bhojpuri</label><label><input type="checkbox" value="Urdu"> Urdu</label><label><input type="checkbox" value="Spanish"> Spanish</label><label><input type="checkbox" value="French"> French</label><label><input type="checkbox" value="German"> German</label></div></details><details class="category-group"><summary>Scenes & Settings <span>13 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="POV Couple"> POV Couple</label><label><input type="checkbox" value="Couple Scenes"> Couple Scenes</label><label><input type="checkbox" value="Solo Performance"> Solo Performance</label><label><input type="checkbox" value="Partner Scenes"> Partner Scenes</label><label><input type="checkbox" value="Group Scenes"> Group Scenes</label><label><input type="checkbox" value="Threesome"> Threesome</label><label><input type="checkbox" value="Romance Scenes"> Romance Scenes</label><label><input type="checkbox" value="Story Based"> Story Based</label><label><input type="checkbox" value="Studio"> Studio</label><label><input type="checkbox" value="Home"> Home</label><label><input type="checkbox" value="Outdoor"> Outdoor</label><label><input type="checkbox" value="Indoor"> Indoor</label><label><input type="checkbox" value=" amateur Series">  amateur Series</label></div></details><details class="category-group"><summary>Quality & Format <span>8 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="HD"> HD</label><label><input type="checkbox" value="Full HD"> Full HD</label><label><input type="checkbox" value="4K"> 4K</label><label><input type="checkbox" value="Vertical Video"> Vertical Video</label><label><input type="checkbox" value="Landscape Video"> Landscape Video</label><label><input type="checkbox" value="Vintage"> Vintage</label><label><input type="checkbox" value="Classic"> Classic</label><label><input type="checkbox" value="Other"> Other</label></div></details></div>
             <input id="videoCategoryCustom" placeholder="Your extra tags (comma-separated), optional">
           </div>
 
@@ -510,114 +415,7 @@
           <button id="editCategoryAdd" type="button" class="category-add-btn">Add / Select</button>
         </div>
         <small class="category-help">Type a name, then tap <b>Add / Select</b>. You can add multiple tags one by one.</small>
-        <div id="editCategoryChoices" class="category-choices">
-<label><input type="checkbox" value="Adult"> Adult</label>
-<label><input type="checkbox" value="Desi Adult"> Desi Adult</label>
-<label><input type="checkbox" value="Indian"> Indian</label>
-<label><input type="checkbox" value="Amateur"> Amateur</label>
-<label><input type="checkbox" value="Professional"> Professional</label>
-<label><input type="checkbox" value="Verified Creator"> Verified Creator</label>
-<label><input type="checkbox" value="Couples"> Couples</label>
-<label><input type="checkbox" value="Solo"> Solo</label>
-<label><input type="checkbox" value="MILF"> MILF</label>
-<label><input type="checkbox" value="Mature"> Mature</label>
-<label><input type="checkbox" value="POV"> POV</label>
-<label><input type="checkbox" value="Roleplay"> Roleplay</label>
-<label><input type="checkbox" value="Cosplay"> Cosplay</label>
-<label><input type="checkbox" value="Romantic"> Romantic</label>
-<label><input type="checkbox" value="Sensual"> Sensual</label>
-<label><input type="checkbox" value="Softcore"> Softcore</label>
-<label><input type="checkbox" value="Hardcore"> Hardcore</label>
-<label><input type="checkbox" value="Compilation"> Compilation</label>
-<label><input type="checkbox" value="Web Series"> Web Series</label>
-<label><input type="checkbox" value="Short Clips"> Short Clips</label>
-<label><input type="checkbox" value="Full Length"> Full Length</label>
-<label><input type="checkbox" value="New Releases"> New Releases</label>
-<label><input type="checkbox" value="Trending"> Trending</label>
-<label><input type="checkbox" value="Popular"> Popular</label>
-<label><input type="checkbox" value="Top Rated"> Top Rated</label>
-<label><input type="checkbox" value="Exclusive"> Exclusive</label>
-<label><input type="checkbox" value="Lesbian"> Lesbian</label>
-<label><input type="checkbox" value="Gay"> Gay</label>
-<label><input type="checkbox" value="Bisexual"> Bisexual</label>
-<label><input type="checkbox" value="Transgender"> Transgender</label>
-<label><input type="checkbox" value="Straight"> Straight</label>
-<label><input type="checkbox" value="Interracial"> Interracial</label>
-<label><input type="checkbox" value="Ethnic"> Ethnic</label>
-<label><input type="checkbox" value="Asian"> Asian</label>
-<label><input type="checkbox" value="Japanese"> Japanese</label>
-<label><input type="checkbox" value="Korean"> Korean</label>
-<label><input type="checkbox" value="Chinese"> Chinese</label>
-<label><input type="checkbox" value="Thai"> Thai</label>
-<label><input type="checkbox" value="European"> European</label>
-<label><input type="checkbox" value="American"> American</label>
-<label><input type="checkbox" value="Latin"> Latin</label>
-<label><input type="checkbox" value="Brazilian"> Brazilian</label>
-<label><input type="checkbox" value="Russian"> Russian</label>
-<label><input type="checkbox" value="Arab"> Arab</label>
-<label><input type="checkbox" value="African"> African</label>
-<label><input type="checkbox" value="Pakistani"> Pakistani</label>
-<label><input type="checkbox" value="Bangladeshi"> Bangladeshi</label>
-<label><input type="checkbox" value="Nepali"> Nepali</label>
-<label><input type="checkbox" value="Sri Lankan"> Sri Lankan</label>
-<label><input type="checkbox" value="Hindi"> Hindi</label>
-<label><input type="checkbox" value="English"> English</label>
-<label><input type="checkbox" value="Tamil"> Tamil</label>
-<label><input type="checkbox" value="Telugu"> Telugu</label>
-<label><input type="checkbox" value="Malayalam"> Malayalam</label>
-<label><input type="checkbox" value="Kannada"> Kannada</label>
-<label><input type="checkbox" value="Bengali"> Bengali</label>
-<label><input type="checkbox" value="Marathi"> Marathi</label>
-<label><input type="checkbox" value="Punjabi"> Punjabi</label>
-<label><input type="checkbox" value="Gujarati"> Gujarati</label>
-<label><input type="checkbox" value="Bhojpuri"> Bhojpuri</label>
-<label><input type="checkbox" value="Urdu"> Urdu</label>
-<label><input type="checkbox" value="Spanish"> Spanish</label>
-<label><input type="checkbox" value="French"> French</label>
-<label><input type="checkbox" value="German"> German</label>
-<label><input type="checkbox" value="Blonde"> Blonde</label>
-<label><input type="checkbox" value="Brunette"> Brunette</label>
-<label><input type="checkbox" value="Redhead"> Redhead</label>
-<label><input type="checkbox" value="Dark Hair"> Dark Hair</label>
-<label><input type="checkbox" value="Curvy"> Curvy</label>
-<label><input type="checkbox" value="Athletic"> Athletic</label>
-<label><input type="checkbox" value="Slim"> Slim</label>
-<label><input type="checkbox" value="Plus Size"> Plus Size</label>
-<label><input type="checkbox" value="Tattooed"> Tattooed</label>
-<label><input type="checkbox" value="Pierced"> Pierced</label>
-<label><input type="checkbox" value="Natural"> Natural</label>
-<label><input type="checkbox" value="Glamour"> Glamour</label>
-<label><input type="checkbox" value="Fashion"> Fashion</label>
-<label><input type="checkbox" value="Fitness"> Fitness</label>
-<label><input type="checkbox" value="POV Couple"> POV Couple</label>
-<label><input type="checkbox" value="Couple Scenes"> Couple Scenes</label>
-<label><input type="checkbox" value="Solo Performance"> Solo Performance</label>
-<label><input type="checkbox" value="Partner Scenes"> Partner Scenes</label>
-<label><input type="checkbox" value="Group Scenes"> Group Scenes</label>
-<label><input type="checkbox" value="Threesome"> Threesome</label>
-<label><input type="checkbox" value="Romance Scenes"> Romance Scenes</label>
-<label><input type="checkbox" value="Story Based"> Story Based</label>
-<label><input type="checkbox" value="Studio"> Studio</label>
-<label><input type="checkbox" value="Home"> Home</label>
-<label><input type="checkbox" value="Outdoor"> Outdoor</label>
-<label><input type="checkbox" value="Indoor"> Indoor</label>
-<label><input type="checkbox" value=" amateur Series">  amateur Series</label>
-<label><input type="checkbox" value="Creator Channel"> Creator Channel</label>
-<label><input type="checkbox" value="Behind the Scenes"> Behind the Scenes</label>
-<label><input type="checkbox" value="Interviews"> Interviews</label>
-<label><input type="checkbox" value="Bloopers"> Bloopers</label>
-<label><input type="checkbox" value="HD"> HD</label>
-<label><input type="checkbox" value="Full HD"> Full HD</label>
-<label><input type="checkbox" value="4K"> 4K</label>
-<label><input type="checkbox" value="Vertical Video"> Vertical Video</label>
-<label><input type="checkbox" value="Landscape Video"> Landscape Video</label>
-<label><input type="checkbox" value="Vintage"> Vintage</label>
-<label><input type="checkbox" value="Classic"> Classic</label>
-<label><input type="checkbox" value="Recently Added"> Recently Added</label>
-<label><input type="checkbox" value="Most Viewed"> Most Viewed</label>
-<label><input type="checkbox" value="Editor's Picks"> Editor's Picks</label>
-<label><input type="checkbox" value="Other"> Other</label>
-            </div>
+        <div id="editCategoryChoices" class="category-choices category-groups"><details class="category-group" open><summary>Browse & Popular <span>11 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="Adult"> Adult</label><label><input type="checkbox" value="Desi Adult"> Desi Adult</label><label><input type="checkbox" value="Indian"> Indian</label><label><input type="checkbox" value="New Releases"> New Releases</label><label><input type="checkbox" value="Trending"> Trending</label><label><input type="checkbox" value="Popular"> Popular</label><label><input type="checkbox" value="Top Rated"> Top Rated</label><label><input type="checkbox" value="Exclusive"> Exclusive</label><label><input type="checkbox" value="Recently Added"> Recently Added</label><label><input type="checkbox" value="Most Viewed"> Most Viewed</label><label><input type="checkbox" value="Editor's Picks"> Editor's Picks</label></div></details><details class="category-group"><summary>Video Type <span>14 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="Amateur"> Amateur</label><label><input type="checkbox" value="Professional"> Professional</label><label><input type="checkbox" value="Verified Creator"> Verified Creator</label><label><input type="checkbox" value="Couples"> Couples</label><label><input type="checkbox" value="Solo"> Solo</label><label><input type="checkbox" value="POV"> POV</label><label><input type="checkbox" value="Compilation"> Compilation</label><label><input type="checkbox" value="Web Series"> Web Series</label><label><input type="checkbox" value="Short Clips"> Short Clips</label><label><input type="checkbox" value="Full Length"> Full Length</label><label><input type="checkbox" value="Creator Channel"> Creator Channel</label><label><input type="checkbox" value="Behind the Scenes"> Behind the Scenes</label><label><input type="checkbox" value="Interviews"> Interviews</label><label><input type="checkbox" value="Bloopers"> Bloopers</label></div></details><details class="category-group"><summary>Genres <span>13 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="Romantic"> Romantic</label><label><input type="checkbox" value="Sensual"> Sensual</label><label><input type="checkbox" value="Softcore"> Softcore</label><label><input type="checkbox" value="Hardcore"> Hardcore</label><label><input type="checkbox" value="Roleplay"> Roleplay</label><label><input type="checkbox" value="Cosplay"> Cosplay</label><label><input type="checkbox" value="Lesbian"> Lesbian</label><label><input type="checkbox" value="Gay"> Gay</label><label><input type="checkbox" value="Bisexual"> Bisexual</label><label><input type="checkbox" value="Transgender"> Transgender</label><label><input type="checkbox" value="Straight"> Straight</label><label><input type="checkbox" value="Interracial"> Interracial</label><label><input type="checkbox" value="Ethnic"> Ethnic</label></div></details><details class="category-group"><summary>People & Appearance <span>17 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="MILF"> MILF</label><label><input type="checkbox" value="Mature"> Mature</label><label><input type="checkbox" value="Asian"> Asian</label><label><input type="checkbox" value="Blonde"> Blonde</label><label><input type="checkbox" value="Brunette"> Brunette</label><label><input type="checkbox" value="Redhead"> Redhead</label><label><input type="checkbox" value="Dark Hair"> Dark Hair</label><label><input type="checkbox" value="Curvy"> Curvy</label><label><input type="checkbox" value="Athletic"> Athletic</label><label><input type="checkbox" value="Slim"> Slim</label><label><input type="checkbox" value="Plus Size"> Plus Size</label><label><input type="checkbox" value="Tattooed"> Tattooed</label><label><input type="checkbox" value="Pierced"> Pierced</label><label><input type="checkbox" value="Natural"> Natural</label><label><input type="checkbox" value="Glamour"> Glamour</label><label><input type="checkbox" value="Fashion"> Fashion</label><label><input type="checkbox" value="Fitness"> Fitness</label></div></details><details class="category-group"><summary>Regions <span>15 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="Japanese"> Japanese</label><label><input type="checkbox" value="Korean"> Korean</label><label><input type="checkbox" value="Chinese"> Chinese</label><label><input type="checkbox" value="Thai"> Thai</label><label><input type="checkbox" value="European"> European</label><label><input type="checkbox" value="American"> American</label><label><input type="checkbox" value="Latin"> Latin</label><label><input type="checkbox" value="Brazilian"> Brazilian</label><label><input type="checkbox" value="Russian"> Russian</label><label><input type="checkbox" value="Arab"> Arab</label><label><input type="checkbox" value="African"> African</label><label><input type="checkbox" value="Pakistani"> Pakistani</label><label><input type="checkbox" value="Bangladeshi"> Bangladeshi</label><label><input type="checkbox" value="Nepali"> Nepali</label><label><input type="checkbox" value="Sri Lankan"> Sri Lankan</label></div></details><details class="category-group"><summary>Languages <span>15 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="Hindi"> Hindi</label><label><input type="checkbox" value="English"> English</label><label><input type="checkbox" value="Tamil"> Tamil</label><label><input type="checkbox" value="Telugu"> Telugu</label><label><input type="checkbox" value="Malayalam"> Malayalam</label><label><input type="checkbox" value="Kannada"> Kannada</label><label><input type="checkbox" value="Bengali"> Bengali</label><label><input type="checkbox" value="Marathi"> Marathi</label><label><input type="checkbox" value="Punjabi"> Punjabi</label><label><input type="checkbox" value="Gujarati"> Gujarati</label><label><input type="checkbox" value="Bhojpuri"> Bhojpuri</label><label><input type="checkbox" value="Urdu"> Urdu</label><label><input type="checkbox" value="Spanish"> Spanish</label><label><input type="checkbox" value="French"> French</label><label><input type="checkbox" value="German"> German</label></div></details><details class="category-group"><summary>Scenes & Settings <span>13 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="POV Couple"> POV Couple</label><label><input type="checkbox" value="Couple Scenes"> Couple Scenes</label><label><input type="checkbox" value="Solo Performance"> Solo Performance</label><label><input type="checkbox" value="Partner Scenes"> Partner Scenes</label><label><input type="checkbox" value="Group Scenes"> Group Scenes</label><label><input type="checkbox" value="Threesome"> Threesome</label><label><input type="checkbox" value="Romance Scenes"> Romance Scenes</label><label><input type="checkbox" value="Story Based"> Story Based</label><label><input type="checkbox" value="Studio"> Studio</label><label><input type="checkbox" value="Home"> Home</label><label><input type="checkbox" value="Outdoor"> Outdoor</label><label><input type="checkbox" value="Indoor"> Indoor</label><label><input type="checkbox" value=" amateur Series">  amateur Series</label></div></details><details class="category-group"><summary>Quality & Format <span>8 tags</span></summary><div class="category-group-options"><label><input type="checkbox" value="HD"> HD</label><label><input type="checkbox" value="Full HD"> Full HD</label><label><input type="checkbox" value="4K"> 4K</label><label><input type="checkbox" value="Vertical Video"> Vertical Video</label><label><input type="checkbox" value="Landscape Video"> Landscape Video</label><label><input type="checkbox" value="Vintage"> Vintage</label><label><input type="checkbox" value="Classic"> Classic</label><label><input type="checkbox" value="Other"> Other</label></div></details></div>
         <input id="editCategoryCustom" placeholder="Your extra tags (comma-separated), optional">
       </div>
 
