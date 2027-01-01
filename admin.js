@@ -63,7 +63,7 @@ function escapeHTML(value = "") {
   })[char]);
 }
 
-const DEFAULT_CATEGORIES = ["18+ Adult", "Desi Adult", "Indian", "Amateur", "Couples", "Solo", "Lesbian", "Gay", "Trans", "MILF", "Mature", "POV", "Roleplay", "Cosplay", "BDSM", "Fetish", "Romance", "Softcore", "Hardcore", "Compilation", "Web Series", "Short Videos", "Trending", "New Videos", "Popular", "Other"];
+const DEFAULT_CATEGORIES = ["18+ Adult","Desi Adult","Indian","Amateur","Couples","Solo","Lesbian","Gay","Trans","MILF","Mature","POV","Roleplay","Cosplay","BDSM","Fetish","Romance","Softcore","Hardcore","Compilation","Web Series","Short Videos","Trending","New Videos","Popular","Other","Asian","Japanese","Korean","Chinese","Thai","European","American","British","Russian","Latin","Brazilian","African","Arab","Pakistani","Bangladeshi","Nepali","Sri Lankan","Hindi","English","Tamil","Telugu","Malayalam","Kannada","Bengali","Marathi","Punjabi","Gujarati","Bhojpuri","Urdu","Spanish","French","German","Japanese Language","HD","Full HD","4K","Vertical","Landscape","Long Videos","Clips","Movies","Scenes","Series","Episodes","Behind the Scenes","Interviews","Documentary","Reality","Animation","Animated","Parody","Comedy","Drama","Romantic","Thriller","Action","Fantasy","Lifestyle","Fitness","Dance","Music","Travel","College","Office","Home","Outdoor","Indoor","Studio","Verified Creators","Creator Series","Exclusive","Editor's Choice","Top Rated","Most Viewed","Recently Added","Classic","Vintage","New Releases","Uncategorized"];
 function parseCategories(value) {
   let items = [];
   if (Array.isArray(value)) items = value;
