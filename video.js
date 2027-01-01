@@ -74,6 +74,26 @@ function renderVideo(v,m) {
     #page .dv-controls{touch-action:pan-y}
     #page .dv-player{position:relative;background:#000;overflow:hidden;border-radius:12px;box-shadow:0 12px 35px #0009}
     #page .dv-player video{width:100%;display:block;max-height:75vh;min-height:210px;object-fit:contain}
+    /* Edge-to-edge fullscreen layout */
+    #playerShell:fullscreen,#playerShell:-webkit-full-screen{
+      width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;
+      margin:0;padding:0;border:0;border-radius:0;background:#000;
+      display:flex;align-items:center;justify-content:center;overflow:hidden;
+    }
+    #playerShell:fullscreen video,#playerShell:-webkit-full-screen video{
+      width:100%;height:100%;max-width:100vw;max-height:100vh;max-height:100dvh;
+      min-height:0;object-fit:contain;background:#000;
+    }
+    #playerShell:fullscreen .dv-controls,#playerShell:-webkit-full-screen .dv-controls{
+      position:absolute;left:0;right:0;bottom:0;
+      padding:48px 14px max(14px,env(safe-area-inset-bottom));
+      z-index:10;background:linear-gradient(transparent,#000b 45%,#000e);
+    }
+    #playerShell:fullscreen #adContainer,#playerShell:-webkit-full-screen #adContainer{
+      width:100%;height:100%;inset:0;
+    }
+    #playerShell:fullscreen .dv-big-play,#playerShell:-webkit-full-screen .dv-big-play{z-index:9;}
+
     #page .dv-controls{position:absolute;left:0;right:0;bottom:0;padding:42px 13px 12px;background:linear-gradient(transparent,#000e 40%,#000f);opacity:1;transition:opacity .2s;z-index:4}
     #page .dv-control-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
     #page .dv-control-left,#page .dv-control-right{display:flex;align-items:center;gap:8px;min-width:0}
@@ -333,8 +353,22 @@ function setupCustomControls(video) {
   speed.addEventListener("change",()=>{video.playbackRate=Number(speed.value)||1;});
   quality.addEventListener("change",()=>{quality.value="auto";});
   fullscreen.addEventListener("click",async()=>{
-    try{if(document.fullscreenElement)await document.exitFullscreen();else if(shell.requestFullscreen)await shell.requestFullscreen();else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();}
-    catch(e){console.warn("Fullscreen unavailable",e);}
+    try{
+      const isFull=!!(document.fullscreenElement||document.webkitFullscreenElement);
+      if(isFull){
+        if(document.exitFullscreen) await document.exitFullscreen();
+        else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }else if(shell.requestFullscreen){
+        await shell.requestFullscreen({navigationUI:"hide"});
+      }else if(shell.webkitRequestFullscreen){
+        shell.webkitRequestFullscreen();
+      }else if(video.webkitEnterFullscreen){
+        video.webkitEnterFullscreen();
+      }
+    }catch(e){
+      console.warn("Fullscreen unavailable",e);
+      try{if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();}catch(_){}
+    }
   });
   document.addEventListener("fullscreenchange",()=>{fullscreen.textContent=document.fullscreenElement?"⛶":"⛶";});
   sync();
